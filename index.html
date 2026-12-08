@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PlayClick - פליי קליק</title>
+<title>RealPlayClick - רילפלייקליק | פליי קליק</title>
+<meta name="description" content="RealPlayClick - רילפלייקליק: אתר משחקים חינמי אונליין - איקס עיגול נגד בוט, משחק הזיכרון, סדר 1 עד 9 והתחמקות בחלל.">
 <style>
   * { box-sizing: border-box; }
   body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; user-select: none; }
   header { width: 100%; background: rgba(15, 23, 42, 0.95); border-bottom: 2px solid #38bdf8; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
   .logo { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
   nav { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nav-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .nav-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
   .nav-btn:hover, .nav-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
   main { width: 100%; max-width: 850px; padding: 25px 15px; display: flex; flex-direction: column; align-items: center; }
   .section { display: none; width: 100%; flex-direction: column; align-items: center; }
@@ -18,11 +19,12 @@
   .hero { text-align: center; margin-bottom: 28px; }
   .hero h1 { font-size: 36px; margin: 0 0 10px 0; color: #38bdf8; }
   .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; width: 100%; }
-  .game-card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; }
-  .game-card:hover { border-color: #38bdf8; }
+  .game-card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .game-card:hover { border-color: #38bdf8; transform: translateY(-3px); }
   .game-card .icon { font-size: 42px; margin-bottom: 8px; }
   .play-pill { display: inline-block; margin-top: 14px; padding: 6px 18px; background: #38bdf8; color: #0f172a; font-weight: bold; border-radius: 20px; }
   .btn-primary { margin-top: 15px; padding: 10px 24px; font-size: 16px; font-weight: bold; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-primary:hover { filter: brightness(1.1); }
   .mem-grid { display: grid; grid-template-columns: repeat(4, 72px); gap: 10px; margin-top: 10px; }
   .mem-card { width: 72px; height: 72px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; }
   .mem-card.flipped { background: #0ea5e9; }
@@ -31,11 +33,12 @@
   .num-btn { width: 85px; height: 85px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; cursor: pointer; }
   .num-btn.correct { background: #10b981; color: #020617; }
   .num-btn.wrong { background: #e11d48; }
-  .ttt-board { display: grid; grid-template-columns: repeat(3, 85px); gap: 8px; margin-top: 10px; }
-  .ttt-cell { width: 85px; height: 85px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: bold; cursor: pointer; }
+  .ttt-board { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; margin-top: 12px; }
+  .ttt-cell { width: 90px; height: 90px; background: #334155; border: 2px solid #475569; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+  .ttt-cell:hover { background: #3f4e63; }
   .ttt-cell.x { color: #38bdf8; }
   .ttt-cell.o { color: #f43f5e; }
-  .ttt-cell.win { background: #10b981; color: white; }
+  .ttt-cell.win { background: #10b981; color: white; border-color: #34d399; }
   canvas { background: #020617; border: 3px solid #38bdf8; border-radius: 12px; margin-top: 8px; }
   .space-ctrls { display: flex; gap: 16px; margin-top: 10px; }
   .ctrl-btn { padding: 10px 22px; font-size: 18px; background: #334155; color: white; border: 2px solid #475569; border-radius: 10px; cursor: pointer; }
@@ -43,7 +46,7 @@
 </head>
 <body>
 <header>
-  <div class="logo" onclick="showPage('home')">PlayClick | פליי קליק</div>
+  <div class="logo" onclick="showPage('home')">RealPlayClick | רילפלייקליק</div>
   <nav>
     <button class="nav-btn active" id="nav-home" onclick="showPage('home')">דף הבית</button>
     <button class="nav-btn" id="nav-memory" onclick="showPage('memory')">זיכרון</button>
@@ -54,7 +57,10 @@
 </header>
 <main>
   <div id="home" class="section active">
-    <div class="hero"><h1>ברוכים הבאים ל-PlayClick!</h1><p>לוחצים, משחקים ונהנים. בחרו משחק והתחילו לשחק מיד!</p></div>
+    <div class="hero">
+      <h1>ברוכים הבאים ל-RealPlayClick (רילפלייקליק)!</h1>
+      <p>לוחצים, משחקים ונהנים. בחרו משחק והתחילו לשחק מיד!</p>
+    </div>
     <div class="games-grid">
       <div class="game-card" onclick="showPage('memory')"><div class="icon">🧠</div><h3>משחק הזיכרון</h3><span class="play-pill">שחק עכשיו</span></div>
       <div class="game-card" onclick="showPage('numbers')"><div class="icon">🔢</div><h3>סדר 1 עד 9</h3><span class="play-pill">שחק עכשיו</span></div>
@@ -76,15 +82,21 @@
   </div>
   <div id="ttt" class="section">
     <h2>איקס עיגול ❌⭕</h2>
-    <div style="margin-bottom:10px;"><button class="nav-btn active" id="ttt-bot-btn" onclick="setTttMode('bot')">נגד בוט 🤖</button> <button class="nav-btn" id="ttt-pvp-btn" onclick="setTttMode('pvp')">2 שחקנים 👥</button></div>
-    <div id="ttt-status" style="font-weight:bold;">תורך (X)</div>
+    <div style="margin-bottom:10px;">
+      <button class="nav-btn active" id="ttt-bot-btn" onclick="setTttMode('bot')">נגד בוט 🤖</button>
+      <button class="nav-btn" id="ttt-pvp-btn" onclick="setTttMode('pvp')">2 שחקנים 👥</button>
+    </div>
+    <div id="ttt-status" style="font-weight:bold;font-size:18px;min-height:26px;">תורך (X)</div>
     <div class="ttt-board" id="ttt-board"></div>
     <button class="btn-primary" onclick="initTtt()">משחק חדש</button>
   </div>
   <div id="space" class="section">
     <h2>התחמקות בחלל 🚀 | ניקוד: <span id="space-score">0</span></h2>
     <canvas id="spaceCanvas" width="320" height="350"></canvas>
-    <div class="space-ctrls"><button class="ctrl-btn" onmousedown="spRight=true" onmouseup="spRight=false" ontouchstart="spRight=true" ontouchend="spRight=false">➡️ ימינה</button><button class="ctrl-btn" onmousedown="spLeft=true" onmouseup="spLeft=false" ontouchstart="spLeft=true" ontouchend="spLeft=false">⬅️ שמאלה</button></div>
+    <div class="space-ctrls">
+      <button class="ctrl-btn" onmousedown="spRight=true" onmouseup="spRight=false" ontouchstart="spRight=true" ontouchend="spRight=false">➡️ ימינה</button>
+      <button class="ctrl-btn" onmousedown="spLeft=true" onmouseup="spLeft=false" ontouchstart="spLeft=true" ontouchend="spLeft=false">⬅️ שמאלה</button>
+    </div>
     <button class="btn-primary" id="space-btn" onclick="startSpace()">התחל משחק</button>
   </div>
 </main>
@@ -98,26 +110,33 @@
     if (id !== 'space') spRunning = false;
   }
 
-  const emojis = ['🚀', '🎮', '👾', '🏆', '⚡', '🔥', '💎', '🎯'];
-  let memFlipped = [], memMatched = 0, memMoves = 0, memLock = false;
+  // --- משחק הזיכרון ---
+  const emojis = Array.of('🚀', '🎮', '👾', '🏆', '⚡', '🔥', '💎', '🎯');
+  let memFlipped = new Array(), memMatched = 0, memMoves = 0, memLock = false;
   function initMemory() {
     const grid = document.getElementById('mem-grid'); grid.innerHTML = '';
     document.getElementById('mem-win').textContent = '';
-    memMoves = 0; memMatched = 0; memFlipped = []; memLock = false;
+    memMoves = 0; memMatched = 0; memFlipped = new Array(); memLock = false;
     document.getElementById('mem-moves').textContent = 0;
-    [...emojis, ...emojis].sort(() => Math.random() - 0.5).forEach(em => {
+    emojis.concat(emojis).sort(() => Math.random() - 0.5).forEach(em => {
       const c = document.createElement('div'); c.className = 'mem-card'; c.textContent = '?'; c.dataset.em = em;
       c.onclick = () => {
         if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
         c.classList.add('flipped'); c.textContent = em; memFlipped.push(c);
         if (memFlipped.length === 2) {
-          memMoves++; document.getElementById('mem-moves').textContent = memMoves; memLock = true;
-          const [a, b] = memFlipped;
+          memMoves++; document.getElementById('mem-moves').textContent = memMoves;
+          memLock = true;
+          const a = memFlipped.at(0), b = memFlipped.at(1);
           if (a.dataset.em === b.dataset.em) {
-            a.classList.add('matched'); b.classList.add('matched'); memMatched += 2; memFlipped = []; memLock = false;
-            if (memMatched === 16) document.getElementById('mem-win').textContent = 'ניצחת ב-' + memMoves + ' מהלכים! 🎉';
+            a.classList.add('matched'); b.classList.add('matched');
+            memMatched += 2; memFlipped = new Array(); memLock = false;
+            if (memMatched === 16) document.getElementById('mem-win').textContent = 'כל הכבוד! ניצחת! 🎉';
           } else {
-            setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); a.textContent = '?'; b.textContent = '?'; memFlipped = []; memLock = false; }, 700);
+            setTimeout(() => {
+              a.classList.remove('flipped'); a.textContent = '?';
+              b.classList.remove('flipped'); b.textContent = '?';
+              memFlipped = new Array(); memLock = false;
+            }, 700);
           }
         }
       };
@@ -125,117 +144,161 @@
     });
   }
 
-  let nextNum = 1, numWins = 0, numOver = false;
-  try { numWins = parseInt(localStorage.getItem('pc_wins') || '0', 10) || 0; } catch(e) {}
-  document.getElementById('num-wins').textContent = numWins;
+  // --- סדר 1 עד 9 ---
+  let numNext = 1, numWins = 0;
   function initNumbers() {
-    nextNum = 1; numOver = false;
-    document.getElementById('num-restart').style.display = 'none';
-    document.getElementById('num-status').textContent = 'לחץ על המספר: 1';
     const box = document.getElementById('num-box'); box.innerHTML = '';
-    [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5).forEach(n => {
-      const b = document.createElement('div'); b.className = 'num-btn'; b.textContent = n;
-      b.onclick = () => {
-        if (numOver || b.classList.contains('correct')) return;
-        if (n === nextNum) {
-          b.classList.add('correct'); nextNum++;
-          if (nextNum > 9) {
-            numWins++; try { localStorage.setItem('pc_wins', numWins); } catch(e) {}
-            document.getElementById('num-wins').textContent = numWins;
-            document.getElementById('num-status').textContent = 'כל הכבוד! הצלחת! 🎉';
-            numOver = true; document.getElementById('num-restart').style.display = 'inline-block';
-          } else { document.getElementById('num-status').textContent = 'לחץ על המספר: ' + nextNum; }
+    document.getElementById('num-restart').style.display = 'none';
+    numNext = 1; document.getElementById('num-status').textContent = 'לחץ על המספר: 1';
+    Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9).sort(() => Math.random() - 0.5).forEach(n => {
+      const btn = document.createElement('div'); btn.className = 'num-btn'; btn.textContent = n;
+      btn.onclick = () => {
+        if (btn.classList.contains('correct')) return;
+        if (n === numNext) {
+          btn.classList.add('correct'); numNext++;
+          if (numNext > 9) {
+            numWins++; document.getElementById('num-wins').textContent = numWins;
+            document.getElementById('num-status').textContent = 'אלוף! סיימת הכל! 🏆';
+            document.getElementById('num-restart').style.display = 'inline-block';
+          } else {
+            document.getElementById('num-status').textContent = 'לחץ על המספר: ' + numNext;
+          }
         } else {
-          b.classList.add('wrong'); numOver = true;
-          document.getElementById('num-status').textContent = 'טעות! ❌';
-          document.getElementById('num-restart').style.display = 'inline-block';
+          btn.classList.add('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 350);
         }
       };
-      box.appendChild(b);
+      box.appendChild(btn);
     });
   }
 
-  let tttMode = 'bot', tttBoard = ['', '', '', '', '', '', '', '', ''], tttPlayer = 'X', tttActive = true;
-  const winCombos = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
-  function setTttMode(m) {
-    tttMode = m;
-    document.getElementById('ttt-bot-btn').classList.toggle('active', m === 'bot');
-    document.getElementById('ttt-pvp-btn').classList.toggle('active', m === 'pvp');
+  // --- איקס עיגול (עם תורות X ו-O + בוט!) ---
+  let tttBoard = Array(9).fill('');
+  let tttTurn = 'X';
+  let tttMode = 'bot';
+  let tttOver = false;
+  const tttWins = Array.of(
+    Array.of(0, 1, 2), Array.of(3, 4, 5), Array.of(6, 7, 8),
+    Array.of(0, 3, 6), Array.of(1, 4, 7), Array.of(2, 5, 8),
+    Array.of(0, 4, 8), Array.of(2, 4, 6)
+  );
+
+  function setTttMode(mode) {
+    tttMode = mode;
+    document.getElementById('ttt-bot-btn').classList.toggle('active', mode === 'bot');
+    document.getElementById('ttt-pvp-btn').classList.toggle('active', mode === 'pvp');
     initTtt();
   }
+
   function initTtt() {
-    tttBoard = ['', '', '', '', '', '', '', '', '']; tttPlayer = 'X'; tttActive = true;
+    tttBoard = Array(9).fill('');
+    tttTurn = 'X';
+    tttOver = false;
     document.getElementById('ttt-status').textContent = tttMode === 'bot' ? 'תורך (X)' : 'תור שחקן X';
-    renderTtt();
-  }
-  function renderTtt() {
-    const b = document.getElementById('ttt-board'); b.innerHTML = '';
-    tttBoard.forEach((v, i) => {
-      const c = document.createElement('div'); c.className = 'ttt-cell ' + v.toLowerCase(); c.textContent = v;
-      c.onclick = () => {
-        if (!tttActive || tttBoard[i] || (tttMode === 'bot' && tttPlayer === 'O')) return;
-        playTtt(i, tttPlayer);
-        if (tttActive && tttMode === 'bot' && tttPlayer === 'O') setTimeout(botTtt, 350);
-      };
-      b.appendChild(c);
-    });
-  }
-  function playTtt(i, p) {
-    tttBoard[i] = p; renderTtt();
-    const w = winCombos.find(c => c.every(idx => tttBoard[idx] === p));
-    if (w) {
-      tttActive = false; w.forEach(idx => document.querySelectorAll('.ttt-cell')[idx].classList.add('win'));
-      document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (p === 'X' ? 'ניצחת! 🎉' : 'הבוט ניצח! 🤖') : 'שחקן ' + p + ' ניצח! 🎉';
-      return;
+    const boardEl = document.getElementById('ttt-board');
+    boardEl.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'ttt-cell';
+      cell.onclick = () => handleTttClick(i);
+      boardEl.appendChild(cell);
     }
-    if (!tttBoard.includes('')) { tttActive = false; document.getElementById('ttt-status').textContent = 'תיקו! 🤝'; return; }
-    tttPlayer = tttPlayer === 'X' ? 'O' : 'X';
-    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (tttPlayer === 'X' ? 'תורך (X)' : 'הבוט חושב...') : 'תור שחקן ' + tttPlayer;
-  }
-  function botTtt() {
-    if (!tttActive) return;
-    let move = -1;
-    for (let p of ['O', 'X']) {
-      for (let [a, b, c] of winCombos) {
-        const vals = [tttBoard[a], tttBoard[b], tttBoard[c]];
-        if (vals.filter(v => v === p).length === 2 && vals.includes('')) { move = [a, b, c][vals.indexOf('')]; break; }
-      }
-      if (move !== -1) break;
-    }
-    if (move === -1 && tttBoard[4] === '') move = 4;
-    if (move === -1) { const empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null); move = empty[Math.floor(Math.random() * empty.length)]; }
-    playTtt(move, 'O');
   }
 
-  const spCanvas = document.getElementById('spaceCanvas'), spCtx = spCanvas.getContext('2d');
-  let spPlayer = { x: 145, y: 300, w: 30, h: 30, speed: 5 }, spMeteors = [], spScore = 0, spRunning = false, spLeft = false, spRight = false, spAnim;
+  function handleTttClick(i) {
+    if (tttOver || tttBoard.at(i) !== '') return;
+    if (tttMode === 'bot' && tttTurn === 'O') return;
+    playTttMove(i, tttTurn);
+    if (!tttOver && tttMode === 'bot' && tttTurn === 'O') {
+      document.getElementById('ttt-status').textContent = 'הבוט חושב... 🤖';
+      setTimeout(botTttMove, 400);
+    }
+  }
+
+  function playTttMove(i, player) {
+    tttBoard.splice(i, 1, player);
+    const cells = document.querySelectorAll('.ttt-cell');
+    cells.item(i).textContent = player;
+    cells.item(i).classList.add(player.toLowerCase());
+
+    const winLine = tttWins.find(line => line.every(idx => tttBoard.at(idx) === player));
+    if (winLine) {
+      winLine.forEach(idx => cells.item(idx).classList.add('win'));
+      document.getElementById('ttt-status').textContent = (tttMode === 'bot' && player === 'O') ? 'הבוט ניצח! 🤖' : `שחקן ${player} ניצח! 🎉`;
+      tttOver = true;
+      return;
+    }
+    if (!tttBoard.includes('')) {
+      document.getElementById('ttt-status').textContent = 'תיקו! 🤝';
+      tttOver = true;
+      return;
+    }
+    tttTurn = tttTurn === 'X' ? 'O' : 'X';
+    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (tttTurn === 'X' ? 'תורך (X)' : 'תור הבוט (O)') : `תור שחקן ${tttTurn}`;
+  }
+
+  function botTttMove() {
+    if (tttOver) return;
+    let move = findBestTtt('O');
+    if (move === null) move = findBestTtt('X');
+    if (move === null && tttBoard.at(4) === '') move = 4;
+    if (move === null) {
+      const empty = tttBoard.map((v, idx) => v === '' ? idx : null).filter(v => v !== null);
+      move = empty.at(Math.floor(Math.random() * empty.length));
+    }
+    playTttMove(move, 'O');
+  }
+
+  function findBestTtt(p) {
+    for (let line of tttWins) {
+      const vals = line.map(idx => tttBoard.at(idx));
+      if (vals.filter(v => v === p).length === 2 && vals.includes('')) {
+        return line.at(vals.indexOf(''));
+      }
+    }
+    return null;
+  }
+
+  // --- התחמקות בחלל ---
+  const canvas = document.getElementById('spaceCanvas'), ctx = canvas.getContext('2d');
+  let spX = 145, spLeft = false, spRight = false, spRunning = false, spScore = 0, rocks = new Array(), spLoopId;
   document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') spLeft = true; if (e.key === 'ArrowRight') spRight = true; });
   document.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') spLeft = false; if (e.key === 'ArrowRight') spRight = false; });
+
   function startSpace() {
-    cancelAnimationFrame(spAnim); spPlayer.x = 145; spMeteors = []; spScore = 0; spRunning = true;
-    document.getElementById('space-score').textContent = 0; document.getElementById('space-btn').style.display = 'none'; spaceLoop();
+    spX = 145; spScore = 0; rocks = new Array(); spRunning = true;
+    document.getElementById('space-score').textContent = 0;
+    cancelAnimationFrame(spLoopId);
+    spaceLoop();
   }
+
   function spaceLoop() {
     if (!spRunning) return;
-    spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
-    if (spLeft && spPlayer.x > 0) spPlayer.x -= spPlayer.speed;
-    if (spRight && spPlayer.x + spPlayer.w < spCanvas.width) spPlayer.x += spPlayer.speed;
-    spCtx.font = '28px Arial'; spCtx.fillText('🚀', spPlayer.x, spPlayer.y + 25);
-    if (Math.random() < 0.05 + spScore * 0.0005) spMeteors.push({ x: Math.random() * (spCanvas.width - 25), y: -25, size: 24, speed: 3 + Math.random() * 2 + spScore * 0.02 });
-    for (let i = spMeteors.length - 1; i >= 0; i--) {
-      let m = spMeteors[i]; m.y += m.speed; spCtx.fillText('☄️', m.x, m.y + 20);
-      if (spPlayer.x < m.x + m.size - 6 && spPlayer.x + spPlayer.w - 6 > m.x && spPlayer.y < m.y + m.size - 6 && spPlayer.y + spPlayer.h - 6 > m.y) {
-        spRunning = false; spCtx.fillStyle = 'rgba(0,0,0,0.75)'; spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
-        spCtx.fillStyle = '#f43f5e'; spCtx.font = 'bold 26px sans-serif'; spCtx.textAlign = 'center'; spCtx.fillText('נפסלת! 💥', spCanvas.width / 2, 155);
-        spCtx.fillStyle = 'white'; spCtx.font = '18px sans-serif'; spCtx.fillText('ניקוד: ' + spScore, spCanvas.width / 2, 190);
-        document.getElementById('space-btn').textContent = 'שחק שוב'; document.getElementById('space-btn').style.display = 'inline-block'; return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (spLeft && spX > 10) spX -= 5;
+    if (spRight && spX < canvas.width - 40) spX += 5;
+    ctx.font = '28px sans-serif';
+    ctx.fillText('🚀', spX, 320);
+
+    if (Math.random() < 0.05) rocks.push({ x: Math.random() * (canvas.width - 25), y: -20, s: 3 + Math.random() * 2.5 });
+    for (let i = rocks.length - 1; i >= 0; i--) {
+      let r = rocks.at(i); r.y += r.s;
+      ctx.fillText('☄️', r.x, r.y);
+      if (Math.abs(r.x - spX) < 24 && Math.abs(r.y - 310) < 24) {
+        spRunning = false;
+        ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('נפסלת! ניקוד: ' + spScore, 65, 175);
+        return;
       }
-      if (m.y > spCanvas.height) { spMeteors.splice(i, 1); spScore++; document.getElementById('space-score').textContent = spScore; }
+      if (r.y > canvas.height + 20) {
+        rocks.splice(i, 1); spScore++;
+        document.getElementById('space-score').textContent = spScore;
+      }
     }
-    spAnim = requestAnimationFrame(spaceLoop);
+    spLoopId = requestAnimationFrame(spaceLoop);
   }
+
   initMemory(); initNumbers(); initTtt();
 </script>
 </body>
 </html>
-
