@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlayClick - פליי קליק</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; user-select: none; }
+  header { width: 100%; background: rgba(15, 23, 42, 0.95); border-bottom: 2px solid #38bdf8; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .nav-btn:hover, .nav-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  main { width: 100%; max-width: 850px; padding: 25px 15px; display: flex; flex-direction: column; align-items: center; }
+  .section { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .section.active { display: flex; }
+  .hero { text-align: center; margin-bottom: 28px; }
+  .hero h1 { font-size: 36px; margin: 0 0 10px 0; color: #38bdf8; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; width: 100%; }
+  .game-card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; }
+  .game-card:hover { border-color: #38bdf8; }
+  .game-card .icon { font-size: 42px; margin-bottom: 8px; }
+  .play-pill { display: inline-block; margin-top: 14px; padding: 6px 18px; background: #38bdf8; color: #0f172a; font-weight: bold; border-radius: 20px; }
+  .btn-primary { margin-top: 15px; padding: 10px 24px; font-size: 16px; font-weight: bold; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; cursor: pointer; }
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 72px); gap: 10px; margin-top: 10px; }
+  .mem-card { width: 72px; height: 72px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; }
+  .mem-card.flipped { background: #0ea5e9; }
+  .mem-card.matched { background: #10b981; }
+  .num-box { display: grid; grid-template-columns: repeat(3, 85px); gap: 10px; background: #0f172a; padding: 14px; border: 3px solid #475569; border-radius: 16px; }
+  .num-btn { width: 85px; height: 85px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; cursor: pointer; }
+  .num-btn.correct { background: #10b981; color: #020617; }
+  .num-btn.wrong { background: #e11d48; }
+  .ttt-board { display: grid; grid-template-columns: repeat(3, 85px); gap: 8px; margin-top: 10px; }
+  .ttt-cell { width: 85px; height: 85px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: bold; cursor: pointer; }
+  .ttt-cell.x { color: #38bdf8; }
+  .ttt-cell.o { color: #f43f5e; }
+  .ttt-cell.win { background: #10b981; color: white; }
+  canvas { background: #020617; border: 3px solid #38bdf8; border-radius: 12px; margin-top: 8px; }
+  .space-ctrls { display: flex; gap: 16px; margin-top: 10px; }
+  .ctrl-btn { padding: 10px 22px; font-size: 18px; background: #334155; color: white; border: 2px solid #475569; border-radius: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="showPage('home')">PlayClick | פליי קליק</div>
+  <nav>
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')">דף הבית</button>
+    <button class="nav-btn" id="nav-memory" onclick="showPage('memory')">זיכרון</button>
+    <button class="nav-btn" id="nav-numbers" onclick="showPage('numbers')">1 עד 9</button>
+    <button class="nav-btn" id="nav-ttt" onclick="showPage('ttt')">איקס עיגול</button>
+    <button class="nav-btn" id="nav-space" onclick="showPage('space')">חללית</button>
+  </nav>
+</header>
+<main>
+  <div id="home" class="section active">
+    <div class="hero"><h1>ברוכים הבאים ל-PlayClick!</h1><p>לוחצים, משחקים ונהנים. בחרו משחק והתחילו לשחק מיד!</p></div>
+    <div class="games-grid">
+      <div class="game-card" onclick="showPage('memory')"><div class="icon">🧠</div><h3>משחק הזיכרון</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('numbers')"><div class="icon">🔢</div><h3>סדר 1 עד 9</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('ttt')"><div class="icon">❌⭕</div><h3>איקס עיגול</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('space')"><div class="icon">🚀</div><h3>התחמקות בחלל</h3><span class="play-pill">שחק עכשיו</span></div>
+    </div>
+  </div>
+  <div id="memory" class="section">
+    <h2>משחק הזיכרון 🧠</h2><div>מהלכים: <b id="mem-moves">0</b></div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div id="mem-win" style="margin-top:10px;font-weight:bold;color:#34d399;height:24px;"></div>
+    <button class="btn-primary" onclick="initMemory()">משחק חדש</button>
+  </div>
+  <div id="numbers" class="section">
+    <h2>סדר 1 עד 9 🔢 | הצלחות: <span id="num-wins">0</span> 🏆</h2>
+    <div id="num-status" style="margin-bottom:10px;font-weight:bold;">לחץ על המספר: 1</div>
+    <div class="num-box" id="num-box"></div>
+    <button class="btn-primary" id="num-restart" style="display:none;" onclick="initNumbers()">התחל מחדש</button>
+  </div>
+  <div id="ttt" class="section">
+    <h2>איקס עיגול ❌⭕</h2>
+    <div style="margin-bottom:10px;"><button class="nav-btn active" id="ttt-bot-btn" onclick="setTttMode('bot')">נגד בוט 🤖</button> <button class="nav-btn" id="ttt-pvp-btn" onclick="setTttMode('pvp')">2 שחקנים 👥</button></div>
+    <div id="ttt-status" style="font-weight:bold;">תורך (X)</div>
+    <div class="ttt-board" id="ttt-board"></div>
+    <button class="btn-primary" onclick="initTtt()">משחק חדש</button>
+  </div>
+  <div id="space" class="section">
+    <h2>התחמקות בחלל 🚀 | ניקוד: <span id="space-score">0</span></h2>
+    <canvas id="spaceCanvas" width="320" height="350"></canvas>
+    <div class="space-ctrls"><button class="ctrl-btn" onmousedown="spRight=true" onmouseup="spRight=false" ontouchstart="spRight=true" ontouchend="spRight=false">➡️ ימינה</button><button class="ctrl-btn" onmousedown="spLeft=true" onmouseup="spLeft=false" ontouchstart="spLeft=true" ontouchend="spLeft=false">⬅️ שמאלה</button></div>
+    <button class="btn-primary" id="space-btn" onclick="startSpace()">התחל משחק</button>
+  </div>
+</main>
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav .nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const navBtn = document.getElementById('nav-' + id);
+    if (navBtn) navBtn.classList.add('active');
+    if (id !== 'space') spRunning = false;
+  }
+
+  const emojis = ['🚀', '🎮', '👾', '🏆', '⚡', '🔥', '💎', '🎯'];
+  let memFlipped = [], memMatched = 0, memMoves = 0, memLock = false;
+  function initMemory() {
+    const grid = document.getElementById('mem-grid'); grid.innerHTML = '';
+    document.getElementById('mem-win').textContent = '';
+    memMoves = 0; memMatched = 0; memFlipped = []; memLock = false;
+    document.getElementById('mem-moves').textContent = 0;
+    [...emojis, ...emojis].sort(() => Math.random() - 0.5).forEach(em => {
+      const c = document.createElement('div'); c.className = 'mem-card'; c.textContent = '?'; c.dataset.em = em;
+      c.onclick = () => {
+        if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
+        c.classList.add('flipped'); c.textContent = em; memFlipped.push(c);
+        if (memFlipped.length === 2) {
+          memMoves++; document.getElementById('mem-moves').textContent = memMoves; memLock = true;
+          const [a, b] = memFlipped;
+          if (a.dataset.em === b.dataset.em) {
+            a.classList.add('matched'); b.classList.add('matched'); memMatched += 2; memFlipped = []; memLock = false;
+            if (memMatched === 16) document.getElementById('mem-win').textContent = 'ניצחת ב-' + memMoves + ' מהלכים! 🎉';
+          } else {
+            setTimeout(() => { a.classList.remove('flipped'); b.classList.remove('flipped'); a.textContent = '?'; b.textContent = '?'; memFlipped = []; memLock = false; }, 700);
+          }
+        }
+      };
+      grid.appendChild(c);
+    });
+  }
+
+  let nextNum = 1, numWins = 0, numOver = false;
+  try { numWins = parseInt(localStorage.getItem('pc_wins') || '0', 10) || 0; } catch(e) {}
+  document.getElementById('num-wins').textContent = numWins;
+  function initNumbers() {
+    nextNum = 1; numOver = false;
+    document.getElementById('num-restart').style.display = 'none';
+    document.getElementById('num-status').textContent = 'לחץ על המספר: 1';
+    const box = document.getElementById('num-box'); box.innerHTML = '';
+    [1,2,3,4,5,6,7,8,9].sort(() => Math.random() - 0.5).forEach(n => {
+      const b = document.createElement('div'); b.className = 'num-btn'; b.textContent = n;
+      b.onclick = () => {
+        if (numOver || b.classList.contains('correct')) return;
+        if (n === nextNum) {
+          b.classList.add('correct'); nextNum++;
+          if (nextNum > 9) {
+            numWins++; try { localStorage.setItem('pc_wins', numWins); } catch(e) {}
+            document.getElementById('num-wins').textContent = numWins;
+            document.getElementById('num-status').textContent = 'כל הכבוד! הצלחת! 🎉';
+            numOver = true; document.getElementById('num-restart').style.display = 'inline-block';
+          } else { document.getElementById('num-status').textContent = 'לחץ על המספר: ' + nextNum; }
+        } else {
+          b.classList.add('wrong'); numOver = true;
+          document.getElementById('num-status').textContent = 'טעות! ❌';
+          document.getElementById('num-restart').style.display = 'inline-block';
+        }
+      };
+      box.appendChild(b);
+    });
+  }
+
+  let tttMode = 'bot', tttBoard = ['', '', '', '', '', '', '', '', ''], tttPlayer = 'X', tttActive = true;
+  const winCombos = [[0,1,2], [3,4,5], [6,7,8], [0,3,6], [1,4,7], [2,5,8], [0,4,8], [2,4,6]];
+  function setTttMode(m) {
+    tttMode = m;
+    document.getElementById('ttt-bot-btn').classList.toggle('active', m === 'bot');
+    document.getElementById('ttt-pvp-btn').classList.toggle('active', m === 'pvp');
+    initTtt();
+  }
+  function initTtt() {
+    tttBoard = ['', '', '', '', '', '', '', '', '']; tttPlayer = 'X'; tttActive = true;
+    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? 'תורך (X)' : 'תור שחקן X';
+    renderTtt();
+  }
+  function renderTtt() {
+    const b = document.getElementById('ttt-board'); b.innerHTML = '';
+    tttBoard.forEach((v, i) => {
+      const c = document.createElement('div'); c.className = 'ttt-cell ' + v.toLowerCase(); c.textContent = v;
+      c.onclick = () => {
+        if (!tttActive || tttBoard[i] || (tttMode === 'bot' && tttPlayer === 'O')) return;
+        playTtt(i, tttPlayer);
+        if (tttActive && tttMode === 'bot' && tttPlayer === 'O') setTimeout(botTtt, 350);
+      };
+      b.appendChild(c);
+    });
+  }
+  function playTtt(i, p) {
+    tttBoard[i] = p; renderTtt();
+    const w = winCombos.find(c => c.every(idx => tttBoard[idx] === p));
+    if (w) {
+      tttActive = false; w.forEach(idx => document.querySelectorAll('.ttt-cell')[idx].classList.add('win'));
+      document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (p === 'X' ? 'ניצחת! 🎉' : 'הבוט ניצח! 🤖') : 'שחקן ' + p + ' ניצח! 🎉';
+      return;
+    }
+    if (!tttBoard.includes('')) { tttActive = false; document.getElementById('ttt-status').textContent = 'תיקו! 🤝'; return; }
+    tttPlayer = tttPlayer === 'X' ? 'O' : 'X';
+    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (tttPlayer === 'X' ? 'תורך (X)' : 'הבוט חושב...') : 'תור שחקן ' + tttPlayer;
+  }
+  function botTtt() {
+    if (!tttActive) return;
+    let move = -1;
+    for (let p of ['O', 'X']) {
+      for (let [a, b, c] of winCombos) {
+        const vals = [tttBoard[a], tttBoard[b], tttBoard[c]];
+        if (vals.filter(v => v === p).length === 2 && vals.includes('')) { move = [a, b, c][vals.indexOf('')]; break; }
+      }
+      if (move !== -1) break;
+    }
+    if (move === -1 && tttBoard[4] === '') move = 4;
+    if (move === -1) { const empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null); move = empty[Math.floor(Math.random() * empty.length)]; }
+    playTtt(move, 'O');
+  }
+
+  const spCanvas = document.getElementById('spaceCanvas'), spCtx = spCanvas.getContext('2d');
+  let spPlayer = { x: 145, y: 300, w: 30, h: 30, speed: 5 }, spMeteors = [], spScore = 0, spRunning = false, spLeft = false, spRight = false, spAnim;
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') spLeft = true; if (e.key === 'ArrowRight') spRight = true; });
+  document.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') spLeft = false; if (e.key === 'ArrowRight') spRight = false; });
+  function startSpace() {
+    cancelAnimationFrame(spAnim); spPlayer.x = 145; spMeteors = []; spScore = 0; spRunning = true;
+    document.getElementById('space-score').textContent = 0; document.getElementById('space-btn').style.display = 'none'; spaceLoop();
+  }
+  function spaceLoop() {
+    if (!spRunning) return;
+    spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+    if (spLeft && spPlayer.x > 0) spPlayer.x -= spPlayer.speed;
+    if (spRight && spPlayer.x + spPlayer.w < spCanvas.width) spPlayer.x += spPlayer.speed;
+    spCtx.font = '28px Arial'; spCtx.fillText('🚀', spPlayer.x, spPlayer.y + 25);
+    if (Math.random() < 0.05 + spScore * 0.0005) spMeteors.push({ x: Math.random() * (spCanvas.width - 25), y: -25, size: 24, speed: 3 + Math.random() * 2 + spScore * 0.02 });
+    for (let i = spMeteors.length - 1; i >= 0; i--) {
+      let m = spMeteors[i]; m.y += m.speed; spCtx.fillText('☄️', m.x, m.y + 20);
+      if (spPlayer.x < m.x + m.size - 6 && spPlayer.x + spPlayer.w - 6 > m.x && spPlayer.y < m.y + m.size - 6 && spPlayer.y + spPlayer.h - 6 > m.y) {
+        spRunning = false; spCtx.fillStyle = 'rgba(0,0,0,0.75)'; spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
+        spCtx.fillStyle = '#f43f5e'; spCtx.font = 'bold 26px sans-serif'; spCtx.textAlign = 'center'; spCtx.fillText('נפסלת! 💥', spCanvas.width / 2, 155);
+        spCtx.fillStyle = 'white'; spCtx.font = '18px sans-serif'; spCtx.fillText('ניקוד: ' + spScore, spCanvas.width / 2, 190);
+        document.getElementById('space-btn').textContent = 'שחק שוב'; document.getElementById('space-btn').style.display = 'inline-block'; return;
+      }
+      if (m.y > spCanvas.height) { spMeteors.splice(i, 1); spScore++; document.getElementById('space-score').textContent = spScore; }
+    }
+    spAnim = requestAnimationFrame(spaceLoop);
+  }
+  initMemory(); initNumbers(); initTtt();
+</script>
+</body>
+</html>
