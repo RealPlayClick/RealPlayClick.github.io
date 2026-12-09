@@ -276,12 +276,17 @@
   const canvas = document.getElementById('spaceCanvas'), ctx = canvas.getContext('2d');
   let spX = 145, spLeft = false, spRight = false, spRunning = false, spScore = 0, rocks = new Array(), spLoopId;
   document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { spLeft = true; setSnakeDir(-1, 0); }
-    if (e.key === 'ArrowRight') { spRight = true; setSnakeDir(1, 0); }
-    if (e.key === 'ArrowUp') setSnakeDir(0, -1);
-    if (e.key === 'ArrowDown') setSnakeDir(0, 1);
+    const k = e.key.toLowerCase();
+    if (e.key === 'ArrowLeft' || k === 'a' || e.key === 'ש') { spLeft = true; setSnakeDir(-1, 0); }
+    if (e.key === 'ArrowRight' || k === 'd' || e.key === 'ג') { spRight = true; setSnakeDir(1, 0); }
+    if (e.key === 'ArrowUp' || k === 'w' || e.key === "'") setSnakeDir(0, -1);
+    if (e.key === 'ArrowDown' || k === 's' || e.key === 'ד') setSnakeDir(0, 1);
   });
-  document.addEventListener('keyup', e => { if (e.key === 'ArrowLeft') spLeft = false; if (e.key === 'ArrowRight') spRight = false; });
+  document.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (e.key === 'ArrowLeft' || k === 'a' || e.key === 'ש') spLeft = false;
+    if (e.key === 'ArrowRight' || k === 'd' || e.key === 'ג') spRight = false;
+  });
   function startSpace() {
     spX = 145; spScore = 0; rocks = new Array(); spRunning = true;
     document.getElementById('space-score').textContent = 0;
@@ -305,14 +310,20 @@
     spLoopId = requestAnimationFrame(spaceLoop);
   }
 
-  // --- סנייק ניאון ---
+  // --- סנייק ניאון (פנייה ישירה 180 מעלות + WASD + מעבר קצוות!) ---
   const snCanvas = document.getElementById('snakeCanvas'), snCtx = snCanvas.getContext('2d');
   const gridSz = 20, tileCnt = 16;
   let snBody = new Array(), snDx = 1, snDy = 0, snNextDx = 1, snNextDy = 0, snFood = { x: 10, y: 8 }, snScore = 0, snTimer;
 
   function setSnakeDir(dx, dy) {
-    if (dx !== 0 && snDx === -dx) return;
-    if (dy !== 0 && snDy === -dy) return;
+    if ((dx !== 0 && snDx === -dx) || (dy !== 0 && snDy === -dy)) {
+      if (snBody.length > 1) {
+        snBody.reverse();
+        const h0 = snBody.at(0), h1 = snBody.at(1);
+        snDx = Math.sign(h0.x - h1.x);
+        snDy = Math.sign(h0.y - h1.y);
+      }
+    }
     snNextDx = dx; snNextDy = dy;
   }
 
@@ -331,18 +342,20 @@
     document.getElementById('snake-len').textContent = snBody.length;
     spawnSnakeFood();
     clearInterval(snTimer);
-    snTimer = setInterval(snakeStep, 145);
+    snTimer = setInterval(snakeStep, 120);
   }
 
   function snakeStep() {
     snDx = snNextDx; snDy = snNextDy;
-    const head = { x: snBody.at(0).x + snDx, y: snBody.at(0).y + snDy };
+    const nextX = (snBody.at(0).x + snDx + tileCnt) % tileCnt;
+    const nextY = (snBody.at(0).y + snDy + tileCnt) % tileCnt;
+    const head = { x: nextX, y: nextY };
 
-    if (head.x < 0 || head.x >= tileCnt || head.y < 0 || head.y >= tileCnt || snBody.some(s => s.x === head.x && s.y === head.y)) {
+    if (snBody.some(s => s.x === head.x && s.y === head.y)) {
       clearInterval(snTimer);
       snCtx.fillStyle = 'rgba(2,6,23,0.75)'; snCtx.fillRect(0, 0, 320, 320);
       snCtx.fillStyle = '#f43f5e'; snCtx.font = 'bold 26px sans-serif';
-      snCtx.fillText('המשחק נגמר! ניקוד: ' + snScore, 45, 165);
+      snCtx.fillText('התנגשת בעצמך! ניקוד: ' + snScore, 28, 165);
       return;
     }
 
