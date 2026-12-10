@@ -496,3 +496,109 @@
 
     reset(); requestAnimationFrame(loop);
   })();
+   // --- איש תלוי (כולל נקודות!) ---
+  let hmSecret = '', hmGuessed = new Array(), hmLives = 6, hmScore = 0;
+  const hebLetters = 'אבגדהוזחטיכלמנסעפצקרשת';
+  const finalMap = { 'כ': 'ך', 'מ': 'ם', 'נ': 'ן', 'פ': 'ף', 'צ': 'ץ' };
+
+  (function addHmScoreBadge() {
+    const hmSec = document.getElementById('hangman');
+    if (hmSec && !document.getElementById('hm-score-box')) {
+      const badge = document.createElement('div');
+      badge.id = 'hm-score-box';
+      badge.style.cssText = 'background:#1e293b;border:2px solid #fbbf24;color:#fbbf24;padding:8px 20px;border-radius:12px;font-size:18px;font-weight:bold;margin-bottom:14px;';
+      badge.innerHTML = 'נקודות: <span id="hm-score">0</span> 🏆';
+      hmSec.insertBefore(badge, hmSec.children.item(1));
+    }
+  })();
+
+  function updateHmScore(pts) {
+    hmScore += pts;
+    const el = document.getElementById('hm-score');
+    if (el) el.textContent = hmScore;
+  }
+
+  function resetHangmanSetup() {
+    document.getElementById('hm-setup').style.display = 'block';
+    document.getElementById('hm-game').style.display = 'none';
+    document.getElementById('hm-word-input').value = '';
+    document.getElementById('hm-err').textContent = '';
+  }
+
+  function startHangman() {
+    const raw = document.getElementById('hm-word-input').value.trim();
+    const cleaned = raw.replace(/[^א-ת]/g, '');
+    if (cleaned.length < 2 || cleaned.length > 10) {
+      document.getElementById('hm-err').textContent = 'נא להקליד מילה בעברית באורך 2 עד 10 אותיות!';
+      return;
+    }
+    hmSecret = cleaned; hmGuessed = new Array(); hmLives = 6;
+    document.getElementById('hm-setup').style.display = 'none';
+    document.getElementById('hm-game').style.display = 'block';
+    document.getElementById('hm-count').textContent = hmSecret.length;
+    document.getElementById('hm-lives').textContent = hmLives;
+    document.getElementById('hm-msg').textContent = '';
+    buildHmKeys(); updateHmDisplay(); drawHangman();
+  }
+
+  function buildHmKeys() {
+    const box = document.getElementById('hm-keys'); box.innerHTML = '';
+    for (let ch of hebLetters) {
+      const btn = document.createElement('button'); btn.className = 'hm-key'; btn.textContent = ch;
+      btn.onclick = () => guessHmLetter(ch, btn);
+      box.appendChild(btn);
+    }
+  }
+
+  function guessHmLetter(ch, btn) {
+    btn.disabled = true;
+    const alt = finalMap[ch] || '';
+    const chars = Array.from(hmSecret);
+    const matchesCount = chars.filter(c => c === ch || (alt !== '' && c === alt)).length;
+    if (matchesCount > 0) {
+      btn.classList.add('good');
+      hmGuessed.push(ch); if (alt) hmGuessed.push(alt);
+      updateHmScore(matchesCount * 10);
+    } else {
+      btn.classList.add('bad');
+      hmLives--; document.getElementById('hm-lives').textContent = hmLives;
+      drawHangman();
+    }
+    updateHmDisplay();
+  }
+
+  function updateHmDisplay() {
+    const chars = Array.from(hmSecret);
+    const shown = chars.map(c => hmGuessed.includes(c) ? c : '_').join(' ');
+    document.getElementById('hm-display').textContent = shown;
+    if (!shown.includes('_')) {
+      updateHmScore(50);
+      document.getElementById('hm-msg').style.color = '#34d399';
+      document.getElementById('hm-msg').textContent = 'כל הכבוד! ניחשת את המילה! (+50 בונוס) 🎉';
+      document.querySelectorAll('.hm-key').forEach(b => b.disabled = true);
+    } else if (hmLives <= 0) {
+      document.getElementById('hm-msg').style.color = '#f43f5e';
+      document.getElementById('hm-msg').textContent = 'הפסדת! המילה הייתה: ' + hmSecret;
+      document.querySelectorAll('.hm-key').forEach(b => b.disabled = true);
+    }
+  }
+
+  function drawHangman() {
+    const c = document.getElementById('hmCanvas'), x = c.getContext('2d');
+    x.clearRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#94a3b8'; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(20, 155); x.lineTo(100, 155); x.moveTo(50, 155); x.lineTo(50, 20); x.lineTo(130, 20); x.lineTo(130, 40); x.stroke();
+    x.strokeStyle = '#f43f5e';
+    if (hmLives <= 5) { x.beginPath(); x.arc(130, 52, 12, 0, Math.PI * 2); x.stroke(); }
+    if (hmLives <= 4) { x.beginPath(); x.moveTo(130, 64); x.lineTo(130, 105); x.stroke(); }
+    if (hmLives <= 3) { x.beginPath(); x.moveTo(130, 74); x.lineTo(110, 92); x.stroke(); }
+    if (hmLives <= 2) { x.beginPath(); x.moveTo(130, 74); x.lineTo(150, 92); x.stroke(); }
+    if (hmLives <= 1) { x.beginPath(); x.moveTo(130, 105); x.lineTo(112, 132); x.stroke(); }
+    if (hmLives <= 0) { x.beginPath(); x.moveTo(130, 105); x.lineTo(148, 132); x.stroke(); }
+  }
+
+  initMemory(); initNumbers(); initTtt();
+</script>
+</body>
+</html>
+
