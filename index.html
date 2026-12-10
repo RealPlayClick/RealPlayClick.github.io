@@ -1,851 +1,498 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>RealPlayClick – אתר המשחקים</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RealPlayClick - רילפלייקליק | פליי קליק</title>
+<meta name="description" content="RealPlayClick - רילפלייקליק: אתר משחקים חינמי אונליין - סנייק ניאון, איש תלוי, איקס עיגול נגד בוט, זיכרון, 1 עד 9 וחללית.">
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #0f172a, #1e1b4b); color: white; margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; user-select: none; }
+  header { width: 100%; background: rgba(15, 23, 42, 0.95); border-bottom: 2px solid #38bdf8; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .logo { font-size: 26px; font-weight: 900; background: linear-gradient(90deg, #38bdf8, #c084fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; }
+  .nav-btn:hover, .nav-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; }
+  main { width: 100%; max-width: 900px; padding: 25px 15px; display: flex; flex-direction: column; align-items: center; }
+  .section { display: none; width: 100%; flex-direction: column; align-items: center; }
+  .section.active { display: flex; }
+  .hero { text-align: center; margin-bottom: 28px; }
+  .hero h1 { font-size: 34px; margin: 0 0 10px 0; color: #38bdf8; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; width: 100%; }
+  .game-card { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 20px 15px; text-align: center; cursor: pointer; transition: 0.2s; }
+  .game-card:hover { border-color: #38bdf8; transform: translateY(-3px); }
+  .game-card .icon { font-size: 42px; margin-bottom: 8px; }
+  .play-pill { display: inline-block; margin-top: 14px; padding: 6px 18px; background: #38bdf8; color: #0f172a; font-weight: bold; border-radius: 20px; }
+  .btn-primary { margin-top: 15px; padding: 10px 24px; font-size: 16px; font-weight: bold; background: #38bdf8; color: #0f172a; border: none; border-radius: 8px; cursor: pointer; }
+  .btn-primary:hover { filter: brightness(1.1); }
+  .mem-grid { display: grid; grid-template-columns: repeat(4, 72px); gap: 10px; margin-top: 10px; }
+  .mem-card { width: 72px; height: 72px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; }
+  .mem-card.flipped { background: #0ea5e9; }
+  .mem-card.matched { background: #10b981; }
+  .num-box { display: grid; grid-template-columns: repeat(3, 85px); gap: 10px; background: #0f172a; padding: 14px; border: 3px solid #475569; border-radius: 16px; }
+  .num-btn { width: 85px; height: 85px; background: #334155; border: 2px solid #475569; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; cursor: pointer; }
+  .num-btn.correct { background: #10b981; color: #020617; }
+  .num-btn.wrong { background: #e11d48; }
+  .ttt-board { display: grid; grid-template-columns: repeat(3, 90px); gap: 10px; margin-top: 12px; }
+  .ttt-cell { width: 90px; height: 90px; background: #334155; border: 2px solid #475569; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 46px; font-weight: bold; cursor: pointer; transition: 0.15s; }
+  .ttt-cell:hover { background: #3f4e63; }
+  .ttt-cell.x { color: #38bdf8; }
+  .ttt-cell.o { color: #f43f5e; }
+  .ttt-cell.win { background: #10b981; color: white; border-color: #34d399; }
+  canvas { background: #020617; border: 3px solid #38bdf8; border-radius: 12px; margin-top: 8px; }
+  .space-ctrls { display: flex; gap: 16px; margin-top: 10px; }
+  .ctrl-btn { padding: 10px 20px; font-size: 18px; background: #334155; color: white; border: 2px solid #475569; border-radius: 10px; cursor: pointer; }
+  .ctrl-btn:active { background: #38bdf8; color: #0f172a; }
+  .snake-pad { display: grid; grid-template-columns: repeat(3, 60px); gap: 6px; margin-top: 12px; }
+  .hm-box { background: #1e293b; border: 2px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 480px; text-align: center; }
+  .hm-input { padding: 10px 14px; font-size: 18px; border-radius: 8px; border: 2px solid #38bdf8; background: #0f172a; color: white; text-align: center; width: 220px; margin-top: 10px; }
+  .hm-word { font-size: 32px; letter-spacing: 8px; font-weight: bold; margin: 18px 0; color: #38bdf8; min-height: 44px; }
+  .hm-keys { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 14px; }
+  .hm-key { width: 38px; height: 38px; background: #334155; border: 1px solid #475569; border-radius: 8px; color: white; font-size: 18px; font-weight: bold; cursor: pointer; }
+  .hm-key:disabled { opacity: 0.35; cursor: not-allowed; }
+  .hm-key.good { background: #10b981; border-color: #10b981; }
+  .hm-key.bad { background: #e11d48; border-color: #e11d48; }
+</style>
 </head>
 <body>
-
 <header>
-  <div class="nav-inner">
-    <div class="logo" onclick="showView('home')">RealPlay<span>Click</span></div>
-    <nav>
-      <button class="nav-btn active" data-target="home" onclick="showView('home')">כל המשחקים</button>
-      <button class="nav-btn" data-target="snake" onclick="showView('snake')">🐍 נחש ניאון</button>
-      <button class="nav-btn" data-target="memory" onclick="showView('memory')">🃏 זיכרון</button>
-      <button class="nav-btn" data-target="ttt" onclick="showView('ttt')">❌ איקס עיגול</button>
-      <button class="nav-btn" data-target="clicker" onclick="showView('clicker')">⚡ קליקר</button>
-    </nav>
-  </div>
+  <div class="logo" onclick="showPage('home')">RealPlayClick | רילפלייקליק</div>
+  <nav>
+    <button class="nav-btn active" id="nav-home" onclick="showPage('home')">דף הבית</button>
+    <button class="nav-btn" id="nav-memory" onclick="showPage('memory')">זיכרון</button>
+    <button class="nav-btn" id="nav-numbers" onclick="showPage('numbers')">1 עד 9</button>
+    <button class="nav-btn" id="nav-ttt" onclick="showPage('ttt')">איקס עיגול</button>
+    <button class="nav-btn" id="nav-space" onclick="showPage('space')">חללית</button>
+    <button class="nav-btn" id="nav-snake" onclick="showPage('snake')">סנייק 🐍</button>
+    <button class="nav-btn" id="nav-hangman" onclick="showPage('hangman')">איש תלוי 🪢</button>
+  </nav>
 </header>
-
 <main>
-  <!-- עמוד הבית - כל המשחקים -->
-  <section id="view-home" class="view active">
+  <div id="home" class="section active">
     <div class="hero">
-      <h1>ברוכים הבאים ל-RealPlayClick</h1>
-      <p>בחרו משחק והתחילו לשחק מיד בדפדפן – במחשב או בנייד</p>
+      <h1>ברוכים הבאים ל-RealPlayClick (רילפלייקליק)!</h1>
+      <p>לוחצים, משחקים ונהנים. בחרו משחק מתוך 6 המשחקים והתחילו לשחק מיד!</p>
     </div>
-
     <div class="games-grid">
-      <div class="game-card">
-        <div>
-          <div class="game-icon">🐍</div>
-          <h2>נחש ניאון (Snake)</h2>
-          <p>אכלו תפוחים רגילים ותפוחי זהב נוצצים, צברו נקודות ושברו שיאים.</p>
-        </div>
-        <button class="play-btn" onclick="showView('snake')">שחק עכשיו</button>
-      </div>
-
-      <div class="game-card">
-        <div>
-          <div class="game-icon">🃏</div>
-          <h2>משחק זיכרון</h2>
-          <p>מצאו את כל זוגות האימוג'ים התואמים בכמה שפחות מהלכים.</p>
-        </div>
-        <button class="play-btn" onclick="showView('memory')">שחק עכשיו</button>
-      </div>
-
-      <div class="game-card">
-        <div>
-          <div class="game-icon">❌⭕</div>
-          <h2>איקס עיגול</h2>
-          <p>שחקו נגד המחשב ונסו ליצור רצף של 3 סימנים לפניו.</p>
-        </div>
-        <button class="play-btn" onclick="showView('ttt')">שחק עכשיו</button>
-      </div>
-
-      <div class="game-card">
-        <div>
-          <div class="game-icon">⚡</div>
-          <h2>מבחן מהירות קליקים</h2>
-          <p>כמה לחיצות תספיקו לעשות ב-10 שניות? בדקו את המהירות שלכם!</p>
-        </div>
-        <button class="play-btn" onclick="showView('clicker')">שחק עכשיו</button>
-      </div>
+      <div class="game-card" onclick="showPage('memory')"><div class="icon">🧠</div><h3>משחק הזיכרון</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('numbers')"><div class="icon">🔢</div><h3>סדר 1 עד 9</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('ttt')"><div class="icon">❌⭕</div><h3>איקס עיגול</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('space')"><div class="icon">🚀</div><h3>התחמקות בחלל</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('snake')"><div class="icon">🐍</div><h3>סנייק ניאון</h3><span class="play-pill">שחק עכשיו</span></div>
+      <div class="game-card" onclick="showPage('hangman')"><div class="icon">🪢</div><h3>איש תלוי</h3><span class="play-pill">שחק עכשיו</span></div>
     </div>
-  </section>
-
-  <!-- 1. משחק Snake – נחש ניאון -->
-  <section id="view-snake" class="view">
-    <div class="back-bar">
-      <button class="back-btn" onclick="showView('home')">→ חזרה לכל המשחקים</button>
+  </div>
+  <div id="memory" class="section">
+    <h2>משחק הזיכרון 🧠</h2><div>מהלכים: <b id="mem-moves">0</b></div>
+    <div class="mem-grid" id="mem-grid"></div>
+    <div id="mem-win" style="margin-top:10px;font-weight:bold;color:#34d399;height:24px;"></div>
+    <button class="btn-primary" onclick="initMemory()">משחק חדש</button>
+  </div>
+  <div id="numbers" class="section">
+    <h2>סדר 1 עד 9 🔢 | הצלחות: <span id="num-wins">0</span> 🏆</h2>
+    <div id="num-status" style="margin-bottom:10px;font-weight:bold;">לחץ על המספר: 1</div>
+    <div class="num-box" id="num-box"></div>
+    <button class="btn-primary" id="num-restart" style="display:none;" onclick="initNumbers()">התחל מחדש</button>
+  </div>
+  <div id="ttt" class="section">
+    <h2>איקס עיגול ❌⭕</h2>
+    <div style="margin-bottom:10px;">
+      <button class="nav-btn active" id="ttt-bot-btn" onclick="setTttMode('bot')">נגד בוט 🤖</button>
+      <button class="nav-btn" id="ttt-pvp-btn" onclick="setTttMode('pvp')">2 שחקנים 👥</button>
     </div>
-    <div class="snake-wrap">
-      <div class="snake-hud">
-        <div class="sc">ניקוד <b id="snakeScore">0</b></div>
-        <div class="hi">שיא <b id="snakeBest">0</b></div>
-      </div>
-      <canvas id="snakeCanvas" width="320" height="320"></canvas>
-      <button class="snake-btn" id="snakeStartBtn" onclick="startSnake()">התחל משחק</button>
-      <div class="dpad" aria-label="שליטה במסך מגע">
-        <button class="u" data-d="up" aria-label="למעלה">▲</button>
-        <button class="l" data-d="left" aria-label="שמאלה">◀</button>
-        <button class="d" data-d="down" aria-label="למטה">▼</button>
-        <button class="r" data-d="right" aria-label="ימינה">▶</button>
-      </div>
-      <div class="hint">חיצים או WASD (עובד גם בעברית) · P להשהיה<br>תפוח זהב ✦ נותן +5 ונעלם מהר</div>
+    <div id="ttt-status" style="font-weight:bold;font-size:18px;min-height:26px;">תורך (X)</div>
+    <div class="ttt-board" id="ttt-board"></div>
+    <button class="btn-primary" onclick="initTtt()">משחק חדש</button>
+  </div>
+  <div id="space" class="section">
+    <h2>התחמקות בחלל 🚀 | ניקוד: <span id="space-score">0</span></h2>
+    <canvas id="spaceCanvas" width="320" height="350"></canvas>
+    <div class="space-ctrls">
+      <button class="ctrl-btn" onmousedown="spRight=true" onmouseup="spRight=false" ontouchstart="spRight=true" ontouchend="spRight=false">➡️ ימינה</button>
+      <button class="ctrl-btn" onmousedown="spLeft=true" onmouseup="spLeft=false" ontouchstart="spLeft=true" ontouchend="spLeft=false">⬅️ שמאלה</button>
     </div>
-  </section>
-
-  <!-- 2. משחק זיכרון -->
-  <section id="view-memory" class="view">
-    <div class="back-bar">
-      <button class="back-btn" onclick="showView('home')">→ חזרה לכל המשחקים</button>
+    <button class="btn-primary" onclick="startSpace()">התחל משחק</button>
+  </div>
+  <div id="snake" class="section"></div>
+  <div id="hangman" class="section">
+    <h2>איש תלוי 🪢</h2>
+    <div id="hm-setup" class="hm-box">
+      <h3>בחר מילה סודית (עד 10 אותיות)</h3>
+      <p>הקלד מילה בעברית (למשל: מחשב, חללית, כדורגל) ותן לחבר לנחש!</p>
+      <input type="text" id="hm-word-input" class="hm-input" maxlength="10" placeholder="הקלד מילה כאן...">
+      <div id="hm-err" style="color:#f43f5e;margin-top:8px;min-height:20px;"></div>
+      <button class="btn-primary" onclick="startHangman()">התחל משחק 🚀</button>
     </div>
-    <div class="game-box">
-      <h2>🃏 משחק זיכרון אימוג'ים</h2>
-      <div class="stats-bar">
-        <span>מהלכים: <b id="memMoves">0</b></span>
-        <span>זוגות שנמצאו: <b id="memPairs">0 / 8</b></span>
-      </div>
-      <div class="mem-grid" id="memGrid"></div>
-      <button class="play-btn" onclick="initMemory()">משחק חדש</button>
+    <div id="hm-game" class="hm-box" style="display:none;">
+      <canvas id="hmCanvas" width="180" height="170"></canvas>
+      <div style="margin-top:8px;">כמות אותיות: <b id="hm-count">0</b> | פסילות שנותרו: <b id="hm-lives" style="color:#f43f5e;">6</b></div>
+      <div id="hm-display" class="hm-word"></div>
+      <div id="hm-msg" style="font-weight:bold;font-size:18px;min-height:24px;"></div>
+      <div id="hm-keys" class="hm-keys"></div>
+      <button class="btn-primary" onclick="resetHangmanSetup()">בחר מילה חדשה 🔄</button>
     </div>
-  </section>
-
-  <!-- 3. משחק איקס עיגול -->
-  <section id="view-ttt" class="view">
-    <div class="back-bar">
-      <button class="back-btn" onclick="showView('home')">→ חזרה לכל המשחקים</button>
-    </div>
-    <div class="game-box">
-      <h2>❌⭕ איקס עיגול נגד המחשב</h2>
-      <p id="tttStatus" class="status-text">תורך (X)</p>
-      <div class="ttt-grid" id="tttGrid"></div>
-      <button class="play-btn" onclick="initTTT()">אפס לוח</button>
-    </div>
-  </section>
-
-  <!-- 4. משחק קליקר מהירות -->
-  <section id="view-clicker" class="view">
-    <div class="back-bar">
-      <button class="back-btn" onclick="showView('home')">→ חזרה לכל המשחקים</button>
-    </div>
-    <div class="game-box">
-      <h2>⚡ מבחן מהירות 10 שניות</h2>
-      <div class="stats-bar">
-        <span>זמן נותר: <b id="clkTime">10.0</b> ש'</span>
-        <span>לחיצות: <b id="clkCount">0</b></span>
-        <span>שיא: <b id="clkBest">0</b></span>
-      </div>
-      <div class="click-pad" id="clickPad" onclick="handlePadClick()">לחץ להתחלה!</div>
-      <button class="back-btn" onclick="resetClicker()">איפוס</button>
-    </div>
-  </section>
+  </div>
 </main>
-
-<footer>
-  RealPlayClick © 2026 · כל המשחקים רצים ישירות בדפדפן
-</footer>
-
-<script src="script.js"></script>
-</body>
-</html>
-:root {
-  --bg: #05080f;
-  --card: #0b1624;
-  --cyan: #00f0ff;
-  --green: #39ff14;
-  --pink: #ff2d6f;
-  --gold: #ffd60a;
-  --text: #d8f6ff;
-  --muted: #7fa6b5;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, "Segoe UI", Arial, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* כותרת וניווט עליון */
-header {
-  background: rgba(11, 22, 36, 0.92);
-  border-bottom: 2px solid var(--cyan);
-  box-shadow: 0 0 20px rgba(0, 240, 255, 0.25);
-  padding: 14px 20px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  backdrop-filter: blur(8px);
-}
-
-.nav-inner {
-  max-width: 1000px;
-  margin: 0 auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.logo {
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--cyan);
-  text-shadow: 0 0 12px rgba(0, 240, 255, 0.7);
-  cursor: pointer;
-  letter-spacing: 0.5px;
-}
-
-.logo span {
-  color: var(--green);
-  text-shadow: 0 0 12px rgba(57, 255, 20, 0.7);
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.nav-btn {
-  background: #070d18;
-  color: var(--text);
-  border: 1.5px solid rgba(0, 240, 255, 0.45);
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.nav-btn:hover, .nav-btn.active {
-  background: var(--cyan);
-  color: var(--bg);
-  border-color: var(--cyan);
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.6);
-}
-
-/* תוכן ראשי */
-main {
-  flex: 1;
-  max-width: 1000px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 24px 16px 40px;
-}
-
-.view { display: none; animation: fadeIn 0.25s ease; }
-.view.active { display: block; }
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* עמוד הבית - גלריית משחקים */
-.hero {
-  text-align: center;
-  margin-bottom: 32px;
-}
-
-.hero h1 {
-  font-size: 32px;
-  margin: 0 0 10px;
-  color: #fff;
-  text-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
-}
-
-.hero p {
-  color: var(--muted);
-  margin: 0;
-  font-size: 16px;
-}
-
-.games-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-}
-
-.game-card {
-  background: var(--card);
-  border: 2px solid rgba(0, 240, 255, 0.35);
-  border-radius: 16px;
-  padding: 22px 18px;
-  text-align: center;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.game-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--cyan);
-  box-shadow: 0 0 22px rgba(0, 240, 255, 0.35);
-}
-
-.game-icon {
-  font-size: 46px;
-  margin-bottom: 12px;
-}
-
-.game-card h2 {
-  margin: 0 0 8px;
-  font-size: 20px;
-  color: var(--cyan);
-}
-
-.game-card p {
-  margin: 0 0 18px;
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
-.play-btn {
-  padding: 10px 22px;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--bg);
-  background: linear-gradient(90deg, var(--green), var(--cyan));
-  border: 0;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-}
-
-.play-btn:hover { filter: brightness(1.12); }
-
-.back-bar {
-  margin-bottom: 16px;
-  text-align: right;
-}
-
-.back-btn {
-  background: transparent;
-  color: var(--cyan);
-  border: 1px solid var(--cyan);
-  padding: 6px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.back-btn:hover {
-  background: rgba(0, 240, 255, 0.15);
-}
-
-/* =========================================
-   1. עיצוב SNAKE – נחש ניאון
-   ========================================= */
-.snake-wrap { max-width: 340px; margin: 0 auto; padding: 10px; text-align: center; user-select: none; -webkit-user-select: none; }
-.snake-hud { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 15px; }
-.snake-hud b { font-size: 22px; font-variant-numeric: tabular-nums; }
-.snake-hud .sc b { color: #39ff14; text-shadow: 0 0 8px #39ff14; }
-.snake-hud .hi b { color: #00f0ff; text-shadow: 0 0 8px #00f0ff; }
-#snakeCanvas { display: block; width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto; border: 2px solid #00f0ff;
-  border-radius: 10px; box-shadow: 0 0 18px rgba(0,240,255,.55), inset 0 0 18px rgba(57,255,20,.15); touch-action: none; background: #070d18; }
-.snake-btn { margin-top: 14px; padding: 11px 30px; font-size: 18px; font-weight: 700; color: #05080f; cursor: pointer;
-  background: linear-gradient(90deg, #39ff14, #00f0ff); border: 0; border-radius: 999px; box-shadow: 0 0 16px rgba(0,240,255,.6); }
-.snake-btn:hover { filter: brightness(1.12); }
-.snake-btn:focus-visible, .dpad button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-.dpad { display: grid; grid-template-columns: repeat(3, 62px); grid-template-rows: repeat(2, 62px); gap: 8px; justify-content: center; margin-top: 16px; direction: ltr; }
-.dpad button { font-size: 24px; color: #00f0ff; background: #0b1624; border: 2px solid #00f0ff; border-radius: 14px; cursor: pointer;
-  box-shadow: 0 0 10px rgba(0,240,255,.35); touch-action: manipulation; }
-.dpad button:active { background: #00f0ff; color: #05080f; }
-.dpad .u { grid-column: 2; grid-row: 1; } .dpad .l { grid-column: 1; grid-row: 2; }
-.dpad .d { grid-column: 2; grid-row: 2; } .dpad .r { grid-column: 3; grid-row: 2; }
-.hint { margin-top: 12px; font-size: 13px; color: #7fa6b5; line-height: 1.5; }
-
-/* =========================================
-   2. עיצוב משחק זיכרון אימוג'ים
-   ========================================= */
-.game-box {
-  max-width: 420px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.status-text {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--cyan);
-}
-
-.stats-bar {
-  display: flex;
-  justify-content: space-around;
-  margin-bottom: 16px;
-  background: var(--card);
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 240, 255, 0.3);
-}
-
-.mem-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.mem-card {
-  aspect-ratio: 1;
-  background: var(--card);
-  border: 2px solid var(--cyan);
-  border-radius: 12px;
-  font-size: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  user-select: none;
-  transition: transform 0.2s, background 0.2s;
-}
-
-.mem-card.hidden span { visibility: hidden; }
-.mem-card.matched {
-  border-color: var(--green);
-  background: rgba(57, 255, 20, 0.15);
-  box-shadow: 0 0 12px rgba(57, 255, 20, 0.4);
-}
-
-/* =========================================
-   3. עיצוב איקס עיגול (Tic-Tac-Toe)
-   ========================================= */
-.ttt-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  max-width: 300px;
-  margin: 16px auto;
-}
-
-.ttt-cell {
-  aspect-ratio: 1;
-  background: var(--card);
-  border: 2px solid var(--cyan);
-  border-radius: 14px;
-  font-size: 42px;
-  font-weight: 800;
-  color: var(--text);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.ttt-cell.x { color: var(--green); text-shadow: 0 0 10px var(--green); }
-.ttt-cell.o { color: var(--pink); text-shadow: 0 0 10px var(--pink); }
-
-/* =========================================
-   4. עיצוב קליקר מהירות (Click Speed)
-   ========================================= */
-.click-pad {
-  width: 220px;
-  height: 220px;
-  margin: 20px auto;
-  border-radius: 50%;
-  background: radial-gradient(circle, #0e2439, #070d18);
-  border: 4px solid var(--green);
-  box-shadow: 0 0 25px rgba(57, 255, 20, 0.45);
-  color: #fff;
-  font-size: 24px;
-  font-weight: 800;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  transition: transform 0.06s;
-}
-
-.click-pad:active { transform: scale(0.95); }
-
-footer {
-  text-align: center;
-  padding: 16px;
-  font-size: 13px;
-  color: var(--muted);
-  border-top: 1px solid rgba(0, 240, 255, 0.15);
-}
-/* =========================================
-   ניווט בין עמודים (SPA)
-   ========================================= */
-let activeView = 'home';
-
-function showView(viewId) {
-  if (activeView === 'snake' && viewId !== 'snake' && window.pauseSnakeIfPlaying) {
-    window.pauseSnakeIfPlaying();
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('nav .nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const navBtn = document.getElementById('nav-' + id);
+    if (navBtn) navBtn.classList.add('active');
+    if (id !== 'space') spRunning = false;
   }
 
-  activeView = viewId;
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById('view-' + viewId).classList.add('active');
-
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.target === viewId);
-  });
-}
-
-/* =========================================
-   1. SNAKE – נחש ניאון
-   ========================================= */
-(function () {
-  const cv = document.getElementById('snakeCanvas'), ctx = cv.getContext('2d');
-  const G = 20, N = 16, CY = '#00f0ff', GR = '#39ff14';
-  const elScore = document.getElementById('snakeScore'), elBest = document.getElementById('snakeBest');
-  const btn = document.getElementById('snakeStartBtn');
-  const DIRS = { up: [0, -1], down:, left: [-1, 0], right: [1, 0] };
-  const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
-
-  let snake, dir, queue, apple, grow, score, best = 0, state = 'idle', tickMs, acc = 0, last = 0;
-  let parts = [], floats = [], flash = 0;
-
-  try { best = parseInt(localStorage.getItem('snakeBest') || '0', 10) || 0; } catch (e) {}
-  elBest.textContent = best;
-
-  function reset() {
-    snake = [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }];
-    dir =; queue = []; grow = 0; score = 0; tickMs = 130; acc = 0; parts = []; floats = [];
-    elScore.textContent = 0; spawnApple();
-  }
-
-  function spawnApple() {
-    let p;
-    do { p = { x: Math.random() * N | 0, y: Math.random() * N | 0 }; }
-    while (snake.some(s => s.x === p.x && s.y === p.y));
-    p.gold = Math.random() < 0.2; p.born = performance.now();
-    apple = p;
-  }
-
-  window.startSnake = function () {
-    reset(); state = 'play'; btn.textContent = 'התחל מחדש'; btn.blur();
-  };
-
-  window.pauseSnakeIfPlaying = function () {
-    if (state === 'play') state = 'paused';
-  };
-
-  function setDir(name) {
-    if (state !== 'play') return;
-    const d = DIRS[name], ref = queue.length ? queue[queue.length - 1] : dir;
-    if (d[0] === -ref[0] && d[1] === -ref[1]) return;
-    if (d[0] === ref[0] && d[1] === ref[1]) return;
-    if (queue.length < 2) queue.push(d);
-  }
-
-  function burst(x, y, color, n) {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283, v = 40 + Math.random() * 110;
-      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color, r: 1.5 + Math.random() * 2.5 });
-    }
-  }
-
-  function step() {
-    if (queue.length) dir = queue.shift();
-    const h = snake[0];
-    const nh = { x: (h.x + dir[0] + N) % N, y: (h.y + dir[1] + N) % N };
-    const ate = nh.x === apple.x && nh.y === apple.y;
-    const body = (ate || grow > 0) ? snake : snake.slice(0, -1);
-    if (body.some(s => s.x === nh.x && s.y === nh.y)) return die();
-    snake.unshift(nh);
-    if (ate) {
-      const gold = apple.gold, cx = nh.x * G + G / 2, cy = nh.y * G + G / 2;
-      score += gold ? 5 : 1; grow += gold ? 3 : 1;
-      burst(cx, cy, gold ? '#ffd60a' : '#ff2d6f', gold ? 34 : 18);
-      floats.push({ x: cx, y: cy, t: 1, txt: gold ? '+5' : '+1', color: gold ? '#ffd60a' : GR });
-      elScore.textContent = score; tickMs = Math.max(70, 130 - Math.floor(score / 3) * 4);
-      spawnApple();
-    }
-    if (grow > 0) grow--; else snake.pop();
-    if (apple.gold && performance.now() - apple.born > 6000) spawnApple();
-  }
-
-  function die() {
-    state = 'over'; flash = 1;
-    const h = snake[0]; burst(h.x * G + G / 2, h.y * G + G / 2, GR, 40);
-    if (score > best) {
-      best = score; elBest.textContent = best;
-      try { localStorage.setItem('snakeBest', best); } catch (e) {}
-    }
-    btn.textContent = 'שחק שוב';
-  }
-
-  function star(cx, cy, R, r, rot) {
-    ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const a = rot + i * Math.PI / 5 - Math.PI / 2, rad = i % 2 ? r : R;
-      ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-    }
-    ctx.closePath();
-  }
-
-  function drawApple(t) {
-    const cx = apple.x * G + G / 2, cy = apple.y * G + G / 2, pulse = 1 + 0.1 * Math.sin(t / 140);
-    ctx.save(); ctx.shadowBlur = 16;
-    if (apple.gold) {
-      ctx.shadowColor = '#ffd60a'; ctx.fillStyle = '#ffd60a';
-      star(cx, cy, 10 * pulse, 4.5 * pulse, t / 400); ctx.fill();
-      const left = Math.max(0, 1 - (t - apple.born) / 6000);
-      ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,214,10,.7)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(cx, cy, 12.5, -Math.PI / 2, -Math.PI / 2 + left * 6.283); ctx.stroke();
-    } else {
-      ctx.shadowColor = '#ff2d6f'; ctx.fillStyle = '#ff2d6f';
-      ctx.beginPath(); ctx.arc(cx, cy + 1, 7 * pulse, 0, 6.283); ctx.fill();
-      ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.55)';
-      ctx.beginPath(); ctx.arc(cx - 2.5, cy - 2, 2, 0, 6.283); ctx.fill();
-      ctx.fillStyle = GR; ctx.beginPath(); ctx.ellipse(cx + 3, cy - 7, 4, 2, -0.6, 0, 6.283); ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawSnake() {
-    const L = snake.length;
-    for (let i = L - 1; i >= 0; i--) {
-      const s = snake[i], k = L > 1 ? i / (L - 1) : 0, col = `hsl(${135 + k * 50},100%,${i ? 52 : 60}%)`;
-      ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = state === 'over' ? 0 : 9; ctx.fillStyle = state === 'over' ? '#46606a' : col;
-      const m = i ? 1.5 : 0.8; ctx.beginPath(); ctx.roundRect(s.x * G + m, s.y * G + m, G - m * 2, G - m * 2, i ? 5 : 7); ctx.fill(); ctx.restore();
-    }
-    const h = snake[0], cx = h.x * G + G / 2, cy = h.y * G + G / 2, dx = dir[0], dy = dir[1];
-    for (const sd of [-1, 1]) {
-      const ex = cx + dx * 3 - dy * sd * 4.5, ey = cy + dy * 3 + dx * sd * 4.5;
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 3.3, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#05080f'; ctx.beginPath(); ctx.arc(ex + dx * 1.2, ey + dy * 1.2, 1.7, 0, 6.283); ctx.fill();
-    }
-  }
-
-  function banner(title, sub) {
-    ctx.fillStyle = 'rgba(5,8,15,.72)'; ctx.fillRect(0, 0, 320, 320);
-    ctx.textAlign = 'center'; ctx.shadowColor = CY; ctx.shadowBlur = 14; ctx.fillStyle = CY;
-    ctx.font = '700 32px system-ui, Arial'; ctx.fillText(title, 160, 150);
-    ctx.shadowBlur = 0; ctx.fillStyle = '#cfeaf2'; ctx.font = '16px system-ui, Arial'; ctx.fillText(sub, 160, 182);
-  }
-
-  function draw(t, dt) {
-    ctx.fillStyle = '#070d18'; ctx.fillRect(0, 0, 320, 320);
-    ctx.strokeStyle = 'rgba(0,240,255,.06)'; ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = 1; i < N; i++) { ctx.moveTo(i * G + .5, 0); ctx.lineTo(i * G + .5, 320); ctx.moveTo(0, i * G + .5); ctx.lineTo(320, i * G + .5); }
-    ctx.stroke();
-    if (snake) { drawApple(t); drawSnake(); }
-    for (const p of parts) {
-      p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt * 1.6;
-      ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 6;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-    }
-    ctx.globalAlpha = 1; ctx.shadowBlur = 0; parts = parts.filter(p => p.life > 0);
-    for (const f of floats) {
-      f.t -= dt * 1.3; f.y -= dt * 30; ctx.globalAlpha = Math.max(0, f.t); ctx.fillStyle = f.color;
-      ctx.font = '700 15px system-ui, Arial'; ctx.textAlign = 'center'; ctx.fillText(f.txt, f.x, f.y - 8);
-    }
-    ctx.globalAlpha = 1; floats = floats.filter(f => f.t > 0);
-    if (flash > 0) { ctx.fillStyle = `rgba(255,45,111,${flash * .35})`; ctx.fillRect(0, 0, 320, 320); flash -= dt * 2.5; }
-    if (state === 'idle') banner('SNAKE', 'לחצו על "התחל משחק"');
-    else if (state === 'paused') banner('מושהה', 'לחצו P להמשך');
-    else if (state === 'over') banner('נגמר המשחק', `ניקוד ${score} · שיא ${best}`);
-  }
-
-  function loop(t) {
-    const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
-    if (state === 'play') { acc += dt * 1000; while (acc >= tickMs && state === 'play') { acc -= tickMs; step(); } }
-    draw(t, dt); requestAnimationFrame(loop);
-  }
-
-  function togglePause() {
-    if (state === 'play') state = 'paused'; else if (state === 'paused') { state = 'play'; acc = 0; }
-  }
-
-  document.addEventListener('keydown', e => {
-    if (activeView !== 'snake') return;
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    const d = KEYS[e.code];
-    if (d) { e.preventDefault(); setDir(d); }
-    else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
-  });
-  document.querySelectorAll('.dpad button').forEach(b =>
-    b.addEventListener('pointerdown', e => { e.preventDefault(); setDir(b.dataset.d); }));
-  let tx, ty;
-  cv.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
-  cv.addEventListener('touchend', e => {
-    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-    setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
-  }, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') state = 'paused'; });
-
-  reset(); requestAnimationFrame(loop);
-})();
-/* =========================================
-   2. משחק זיכרון
-   ========================================= */
-const EMOJIS = ['🚀', '🎮', '💎', '🔥', '⚡', '🎯', '🏆', '👾'];
-let memFirst = null, memLock = false, memMoves = 0, memPairs = 0;
-
-function initMemory() {
-  const grid = document.getElementById('memGrid');
-  grid.innerHTML = '';
-  memFirst = null; memLock = false; memMoves = 0; memPairs = 0;
-  document.getElementById('memMoves').textContent = '0';
-  document.getElementById('memPairs').textContent = '0 / 8';
-
-  const deck = [...EMOJIS, ...EMOJIS].sort(() => Math.random() - 0.5);
-  deck.forEach(emoji => {
-    const card = document.createElement('div');
-    card.className = 'mem-card hidden';
-    card.innerHTML = `<span>${emoji}</span>`;
-    card.onclick = () => flipCard(card, emoji);
-    grid.appendChild(card);
-  });
-}
-
-function flipCard(card, emoji) {
-  if (memLock || !card.classList.contains('hidden')) return;
-  card.classList.remove('hidden');
-
-  if (!memFirst) {
-    memFirst = { card, emoji };
-    return;
-  }
-
-  memMoves++;
-  document.getElementById('memMoves').textContent = memMoves;
-
-  if (memFirst.emoji === emoji) {
-    card.classList.add('matched');
-    memFirst.card.classList.add('matched');
-    memPairs++;
-    document.getElementById('memPairs').textContent = `${memPairs} / 8`;
-    memFirst = null;
-  } else {
-    memLock = true;
-    setTimeout(() => {
-      card.classList.add('hidden');
-      memFirst.card.classList.add('hidden');
-      memFirst = null;
-      memLock = false;
-    }, 650);
-  }
-}
-
-/* =========================================
-   3. איקס עיגול (נגד המחשב)
-   ========================================= */
-let tttBoard, tttOver;
-const WIN_LINES = [, [3, 4, 5], [6, 7, 8],
-, [1, 4, 7], [2, 5, 8],
-, [2, 4, 6]
-];
-
-function initTTT() {
-  tttBoard = Array(9).fill('');
-  tttOver = false;
-  document.getElementById('tttStatus').textContent = 'תורך (X)';
-  renderTTT();
-}
-
-function renderTTT() {
-  const grid = document.getElementById('tttGrid');
-  grid.innerHTML = '';
-  tttBoard.forEach((val, idx) => {
-    const cell = document.createElement('div');
-    cell.className = 'ttt-cell ' + val.toLowerCase();
-    cell.textContent = val;
-    cell.onclick = () => playTTT(idx);
-    grid.appendChild(cell);
-  });
-}
-
-function checkWinner(b) {
-  for (const [a, c, d] of WIN_LINES) {
-    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
-  }
-  return b.includes('') ? null : 'tie';
-}
-
-function playTTT(idx) {
-  if (tttOver || tttBoard[idx]) return;
-  tttBoard[idx] = 'X';
-  renderTTT();
-
-  let res = checkWinner(tttBoard);
-  if (res) return endTTT(res);
-
-  tttOver = true;
-  document.getElementById('tttStatus').textContent = 'המחשב חושב...';
-  setTimeout(() => {
-    const empty = tttBoard.map((v, i) => v === '' ? i : null).filter(v => v !== null);
-    if (empty.length) {
-      const pick = empty[Math.floor(Math.random() * empty.length)];
-      tttBoard[pick] = 'O';
-    }
-    tttOver = false;
-    renderTTT();
-    res = checkWinner(tttBoard);
-    if (res) endTTT(res);
-    else document.getElementById('tttStatus').textContent = 'תורך (X)';
-  }, 300);
-}
-
-function endTTT(res) {
-  tttOver = true;
-  const st = document.getElementById('tttStatus');
-  if (res === 'X') st.textContent = '🎉 ניצחת!';
-  else if (res === 'O') st.textContent = '🤖 המחשב ניצח!';
-  else st.textContent = '🤝 תיקו!';
-}
-
-/* =========================================
-   4. קליקר מהירות
-   ========================================= */
-let clkState = 'idle', clkCount = 0, clkLeft = 10, clkTimer = null, clkBest = 0;
-try { clkBest = parseInt(localStorage.getItem('clkBest') || '0', 10) || 0; } catch (e) {}
-document.getElementById('clkBest').textContent = clkBest;
-
-function handlePadClick() {
-  if (clkState === 'done') return;
-  const pad = document.getElementById('clickPad');
-
-  if (clkState === 'idle') {
-    clkState = 'running';
-    clkCount = 0;
-    clkLeft = 10.0;
-    pad.textContent = 'לחץ מהר!';
-    clkTimer = setInterval(() => {
-      clkLeft = Math.max(0, clkLeft - 0.1);
-      document.getElementById('clkTime').textContent = clkLeft.toFixed(1);
-      if (clkLeft <= 0) {
-        clearInterval(clkTimer);
-        clkState = 'done';
-        pad.textContent = `נגמר! ${clkCount} לחיצות`;
-        if (clkCount > clkBest) {
-          clkBest = clkCount;
-          document.getElementById('clkBest').textContent = clkBest;
-          try { localStorage.setItem('clkBest', clkBest); } catch (e) {}
+  // --- משחק הזיכרון ---
+  const emojis = Array.of('🚀', '🎮', '👾', '🏆', '⚡', '🔥', '💎', '🎯');
+  let memFlipped = new Array(), memMatched = 0, memMoves = 0, memLock = false;
+  function initMemory() {
+    const grid = document.getElementById('mem-grid'); grid.innerHTML = '';
+    document.getElementById('mem-win').textContent = '';
+    memMoves = 0; memMatched = 0; memFlipped = new Array(); memLock = false;
+    document.getElementById('mem-moves').textContent = 0;
+    emojis.concat(emojis).sort(() => Math.random() - 0.5).forEach(em => {
+      const c = document.createElement('div'); c.className = 'mem-card'; c.textContent = '?'; c.dataset.em = em;
+      c.onclick = () => {
+        if (memLock || c.classList.contains('flipped') || c.classList.contains('matched')) return;
+        c.classList.add('flipped'); c.textContent = em; memFlipped.push(c);
+        if (memFlipped.length === 2) {
+          memMoves++; document.getElementById('mem-moves').textContent = memMoves;
+          memLock = true;
+          const a = memFlipped.at(0), b = memFlipped.at(1);
+          if (a.dataset.em === b.dataset.em) {
+            a.classList.add('matched'); b.classList.add('matched');
+            memMatched += 2; memFlipped = new Array(); memLock = false;
+            if (memMatched === 16) document.getElementById('mem-win').textContent = 'כל הכבוד! ניצחת! 🎉';
+          } else {
+            setTimeout(() => {
+              a.classList.remove('flipped'); a.textContent = '?';
+              b.classList.remove('flipped'); b.textContent = '?';
+              memFlipped = new Array(); memLock = false;
+            }, 700);
+          }
         }
+      };
+      grid.appendChild(c);
+    });
+  }
+
+  // --- סדר 1 עד 9 ---
+  let numNext = 1, numWins = 0;
+  function initNumbers() {
+    const box = document.getElementById('num-box'); box.innerHTML = '';
+    document.getElementById('num-restart').style.display = 'none';
+    numNext = 1; document.getElementById('num-status').textContent = 'לחץ על המספר: 1';
+    Array.of(1, 2, 3, 4, 5, 6, 7, 8, 9).sort(() => Math.random() - 0.5).forEach(n => {
+      const btn = document.createElement('div'); btn.className = 'num-btn'; btn.textContent = n;
+      btn.onclick = () => {
+        if (btn.classList.contains('correct')) return;
+        if (n === numNext) {
+          btn.classList.add('correct'); numNext++;
+          if (numNext > 9) {
+            numWins++; document.getElementById('num-wins').textContent = numWins;
+            document.getElementById('num-status').textContent = 'אלוף! סיימת הכל! 🏆';
+            document.getElementById('num-restart').style.display = 'inline-block';
+          } else {
+            document.getElementById('num-status').textContent = 'לחץ על המספר: ' + numNext;
+          }
+        } else {
+          btn.classList.add('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 350);
+        }
+      };
+      box.appendChild(btn);
+    });
+  }
+
+  // --- איקס עיגול ---
+  let tttBoard = Array(9).fill(''), tttTurn = 'X', tttMode = 'bot', tttOver = false;
+  const tttWins = Array.of(Array.of(0,1,2), Array.of(3,4,5), Array.of(6,7,8), Array.of(0,3,6), Array.of(1,4,7), Array.of(2,5,8), Array.of(0,4,8), Array.of(2,4,6));
+  function setTttMode(mode) {
+    tttMode = mode;
+    document.getElementById('ttt-bot-btn').classList.toggle('active', mode === 'bot');
+    document.getElementById('ttt-pvp-btn').classList.toggle('active', mode === 'pvp');
+    initTtt();
+  }
+  function initTtt() {
+    tttBoard = Array(9).fill(''); tttTurn = 'X'; tttOver = false;
+    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? 'תורך (X)' : 'תור שחקן X';
+    const boardEl = document.getElementById('ttt-board'); boardEl.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div'); cell.className = 'ttt-cell';
+      cell.onclick = () => handleTttClick(i);
+      boardEl.appendChild(cell);
+    }
+  }
+  function handleTttClick(i) {
+    if (tttOver || tttBoard.at(i) !== '') return;
+    if (tttMode === 'bot' && tttTurn === 'O') return;
+    playTttMove(i, tttTurn);
+    if (!tttOver && tttMode === 'bot' && tttTurn === 'O') {
+      document.getElementById('ttt-status').textContent = 'הבוט חושב... 🤖';
+      setTimeout(botTttMove, 400);
+    }
+  }
+  function playTttMove(i, player) {
+    tttBoard.splice(i, 1, player);
+    const cells = document.querySelectorAll('.ttt-cell');
+    cells.item(i).textContent = player; cells.item(i).classList.add(player.toLowerCase());
+    const winLine = tttWins.find(line => line.every(idx => tttBoard.at(idx) === player));
+    if (winLine) {
+      winLine.forEach(idx => cells.item(idx).classList.add('win'));
+      document.getElementById('ttt-status').textContent = (tttMode === 'bot' && player === 'O') ? 'הבוט ניצח! 🤖' : `שחקן ${player} ניצח! 🎉`;
+      tttOver = true; return;
+    }
+    if (!tttBoard.includes('')) { document.getElementById('ttt-status').textContent = 'תיקו! 🤝'; tttOver = true; return; }
+    tttTurn = tttTurn === 'X' ? 'O' : 'X';
+    document.getElementById('ttt-status').textContent = tttMode === 'bot' ? (tttTurn === 'X' ? 'תורך (X)' : 'תור הבוט (O)') : `תור שחקן ${tttTurn}`;
+  }
+  function botTttMove() {
+    if (tttOver) return;
+    let move = findBestTtt('O') ?? findBestTtt('X') ?? (tttBoard.at(4) === '' ? 4 : null);
+    if (move === null) {
+      const empty = tttBoard.map((v, idx) => v === '' ? idx : null).filter(v => v !== null);
+      move = empty.at(Math.floor(Math.random() * empty.length));
+    }
+    playTttMove(move, 'O');
+  }
+  function findBestTtt(p) {
+    for (let line of tttWins) {
+      const vals = line.map(idx => tttBoard.at(idx));
+      if (vals.filter(v => v === p).length === 2 && vals.includes('')) return line.at(vals.indexOf(''));
+    }
+    return null;
+  }
+
+  // --- התחמקות בחלל ---
+  const canvas = document.getElementById('spaceCanvas'), ctx = canvas.getContext('2d');
+  let spX = 145, spLeft = false, spRight = false, spRunning = false, spScore = 0, rocks = new Array(), spLoopId;
+  document.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (e.key === 'ArrowLeft' || k === 'a' || e.key === 'ש') spLeft = true;
+    if (e.key === 'ArrowRight' || k === 'd' || e.key === 'ג') spRight = true;
+  });
+  document.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (e.key === 'ArrowLeft' || k === 'a' || e.key === 'ש') spLeft = false;
+    if (e.key === 'ArrowRight' || k === 'd' || e.key === 'ג') spRight = false;
+  });
+  function startSpace() {
+    spX = 145; spScore = 0; rocks = new Array(); spRunning = true;
+    document.getElementById('space-score').textContent = 0;
+    cancelAnimationFrame(spLoopId); spaceLoop();
+  }
+  function spaceLoop() {
+    if (!spRunning) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (spLeft && spX > 10) spX -= 5;
+    if (spRight && spX < canvas.width - 40) spX += 5;
+    ctx.font = '28px sans-serif'; ctx.fillText('🚀', spX, 320);
+    if (Math.random() < 0.05) rocks.push({ x: Math.random() * (canvas.width - 25), y: -20, s: 3 + Math.random() * 2.5 });
+    for (let i = rocks.length - 1; i >= 0; i--) {
+      let r = rocks.at(i); r.y += r.s; ctx.fillText('☄️', r.x, r.y);
+      if (Math.abs(r.x - spX) < 24 && Math.abs(r.y - 310) < 24) {
+        spRunning = false; ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 26px sans-serif';
+        ctx.fillText('נפסלת! ניקוד: ' + spScore, 65, 175); return;
       }
-    }, 100);
+      if (r.y > canvas.height + 20) { rocks.splice(i, 1); spScore++; document.getElementById('space-score').textContent = spScore; }
+    }
+    spLoopId = requestAnimationFrame(spaceLoop);
   }
+  // --- סנייק ניאון משודרג ---
+  (function initProSnake() {
+    const snSec = document.getElementById('snake');
+    if (!snSec) return;
+    snSec.innerHTML = `
+      <h2>סנייק ניאון 🐍</h2>
+      <div style="display:flex;justify-content:space-between;width:100%;max-width:320px;margin-bottom:10px;font-size:16px;">
+        <div style="color:#39ff14;font-weight:bold;">ניקוד: <b id="snakeScore" style="font-size:22px;">0</b></div>
+        <div style="color:#00f0ff;font-weight:bold;">שיא: <b id="snakeBest" style="font-size:22px;">0</b> 🏆</div>
+      </div>
+      <canvas id="snakeCanvas" width="320" height="320" style="border-color:#00f0ff;box-shadow:0 0 18px rgba(0,240,255,.45);touch-action:none;"></canvas>
+      <button class="btn-primary" id="snakeStartBtn" onclick="startSnake()" style="background:linear-gradient(90deg,#39ff14,#00f0ff);border-radius:999px;padding:11px 30px;">התחל משחק</button>
+      <div class="snake-pad" style="direction:ltr;">
+        <div></div><button class="ctrl-btn" data-d="up">▲</button><div></div>
+        <button class="ctrl-btn" data-d="left">◀</button><button class="ctrl-btn" data-d="down">▼</button><button class="ctrl-btn" data-d="right">▶</button>
+      </div>
+      <div style="margin-top:10px;font-size:13px;color:#94a3b8;text-align:center;">חיצים או WASD (עובד גם בעברית) · P להשהיה<br>תפוח זהב ✦ נותן +5 ונעלם מהר</div>
+    `;
 
-  if (clkState === 'running') {
-    clkCount++;
-    document.getElementById('clkCount').textContent = clkCount;
-  }
-}
+    const cv = document.getElementById('snakeCanvas'), ctx = cv.getContext('2d');
+    const G = 20, N = 16, CY = '#00f0ff', GR = '#39ff14';
+    const elScore = document.getElementById('snakeScore'), elBest = document.getElementById('snakeBest');
+    const btn = document.getElementById('snakeStartBtn');
+    const DIRS = { up: Array.of(0, -1), down: Array.of(0, 1), left: Array.of(-1, 0), right: Array.of(1, 0) };
+    const KEYS = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
 
-function resetClicker() {
-  clearInterval(clkTimer);
-  clkState = 'idle';
-  clkCount = 0;
-  clkLeft = 10.0;
-  document.getElementById('clkTime').textContent = '10.0';
-  document.getElementById('clkCount').textContent = '0';
-  document.getElementById('clickPad').textContent = 'לחץ להתחלה!';
-}
+    let snake, dir, queue, apple, grow, score, best = 0, state = 'idle', tickMs, acc = 0, last = 0;
+    let parts = new Array(), floats = new Array(), flash = 0;
 
-// אתחול משחקים בהעלאת הדף
-initMemory();
-initTTT();
+    try { best = parseInt(localStorage.getItem('snakeBest') || '0', 10) || 0; } catch (e) {}
+    elBest.textContent = best;
+
+    function reset() {
+      snake = Array.of({ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 });
+      dir = Array.of(1, 0); queue = new Array(); grow = 0; score = 0; tickMs = 130; acc = 0; parts = new Array(); floats = new Array();
+      elScore.textContent = 0; spawnApple();
+    }
+
+    function spawnApple() {
+      let p;
+      do { p = { x: Math.random() * N | 0, y: Math.random() * N | 0 }; }
+      while (snake.some(s => s.x === p.x && s.y === p.y));
+      p.gold = Math.random() < 0.2; p.born = performance.now();
+      apple = p;
+    }
+
+    window.startSnake = function () {
+      reset(); state = 'play'; btn.textContent = 'התחל מחדש'; btn.blur();
+    };
+
+    function setDir(name) {
+      if (state !== 'play') return;
+      const d = DIRS[name], ref = queue.length ? queue.at(-1) : dir;
+      if (d.at(0) === -ref.at(0) && d.at(1) === -ref.at(1)) return;
+      if (d.at(0) === ref.at(0) && d.at(1) === ref.at(1)) return;
+      if (queue.length < 2) queue.push(d);
+    }
+
+    function burst(x, y, color, n) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * 6.283, v = 40 + Math.random() * 110;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color, r: 1.5 + Math.random() * 2.5 });
+      }
+    }
+
+    function step() {
+      if (queue.length) dir = queue.shift();
+      const h = snake.at(0);
+      const nh = { x: (h.x + dir.at(0) + N) % N, y: (h.y + dir.at(1) + N) % N };
+      const ate = nh.x === apple.x && nh.y === apple.y;
+      const body = (ate || grow > 0) ? snake : snake.slice(0, -1);
+      if (body.some(s => s.x === nh.x && s.y === nh.y)) return die();
+      snake.unshift(nh);
+      if (ate) {
+        const gold = apple.gold, cx = nh.x * G + G / 2, cy = nh.y * G + G / 2;
+        score += gold ? 5 : 1; grow += gold ? 3 : 1;
+        burst(cx, cy, gold ? '#ffd60a' : '#ff2d6f', gold ? 34 : 18);
+        floats.push({ x: cx, y: cy, t: 1, txt: gold ? '+5' : '+1', color: gold ? '#ffd60a' : GR });
+        elScore.textContent = score; tickMs = Math.max(70, 130 - Math.floor(score / 3) * 4);
+        spawnApple();
+      }
+      if (grow > 0) grow--; else snake.pop();
+      if (apple.gold && performance.now() - apple.born > 6000) spawnApple();
+    }
+
+    function die() {
+      state = 'over'; flash = 1;
+      const h = snake.at(0); burst(h.x * G + G / 2, h.y * G + G / 2, GR, 40);
+      if (score > best) {
+        best = score; elBest.textContent = best;
+        try { localStorage.setItem('snakeBest', best); } catch (e) {}
+      }
+      btn.textContent = 'שחק שוב';
+    }
+    function star(cx, cy, R, r, rot) {
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = rot + i * Math.PI / 5 - Math.PI / 2, rad = i % 2 ? r : R;
+        ctx[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
+      }
+      ctx.closePath();
+    }
+
+    function drawApple(t) {
+      const cx = apple.x * G + G / 2, cy = apple.y * G + G / 2, pulse = 1 + 0.1 * Math.sin(t / 140);
+      ctx.save(); ctx.shadowBlur = 16;
+      if (apple.gold) {
+        ctx.shadowColor = '#ffd60a'; ctx.fillStyle = '#ffd60a';
+        star(cx, cy, 10 * pulse, 4.5 * pulse, t / 400); ctx.fill();
+        const left = Math.max(0, 1 - (t - apple.born) / 6000);
+        ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,214,10,.7)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 12.5, -Math.PI / 2, -Math.PI / 2 + left * 6.283); ctx.stroke();
+      } else {
+        ctx.shadowColor = '#ff2d6f'; ctx.fillStyle = '#ff2d6f';
+        ctx.beginPath(); ctx.arc(cx, cy + 1, 7 * pulse, 0, 6.283); ctx.fill();
+        ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.55)';
+        ctx.beginPath(); ctx.arc(cx - 2.5, cy - 2, 2, 0, 6.283); ctx.fill();
+        ctx.fillStyle = GR; ctx.beginPath(); ctx.ellipse(cx + 3, cy - 7, 4, 2, -0.6, 0, 6.283); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawSnake() {
+      const L = snake.length;
+      for (let i = L - 1; i >= 0; i--) {
+        const s = snake.at(i), k = L > 1 ? i / (L - 1) : 0, col = `hsl(${135 + k * 50},100%,${i ? 52 : 60}%)`;
+        ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = state === 'over' ? 0 : 9; ctx.fillStyle = state === 'over' ? '#46606a' : col;
+        const m = i ? 1.5 : 0.8; ctx.beginPath(); ctx.roundRect(s.x * G + m, s.y * G + m, G - m * 2, G - m * 2, i ? 5 : 7); ctx.fill(); ctx.restore();
+      }
+      const h = snake.at(0), cx = h.x * G + G / 2, cy = h.y * G + G / 2, dx = dir.at(0), dy = dir.at(1);
+      for (const sd of Array.of(-1, 1)) {
+        const ex = cx + dx * 3 - dy * sd * 4.5, ey = cy + dy * 3 + dx * sd * 4.5;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 3.3, 0, 6.283); ctx.fill();
+        ctx.fillStyle = '#05080f'; ctx.beginPath(); ctx.arc(ex + dx * 1.2, ey + dy * 1.2, 1.7, 0, 6.283); ctx.fill();
+      }
+    }
+
+    function banner(title, sub) {
+      ctx.fillStyle = 'rgba(5,8,15,.72)'; ctx.fillRect(0, 0, 320, 320);
+      ctx.textAlign = 'center'; ctx.shadowColor = CY; ctx.shadowBlur = 14; ctx.fillStyle = CY;
+      ctx.font = '700 32px system-ui, Arial'; ctx.fillText(title, 160, 150);
+      ctx.shadowBlur = 0; ctx.fillStyle = '#cfeaf2'; ctx.font = '16px system-ui, Arial'; ctx.fillText(sub, 160, 182);
+    }
+
+    function draw(t, dt) {
+      ctx.fillStyle = '#070d18'; ctx.fillRect(0, 0, 320, 320);
+      ctx.strokeStyle = 'rgba(0,240,255,.06)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 1; i < N; i++) { ctx.moveTo(i * G + .5, 0); ctx.lineTo(i * G + .5, 320); ctx.moveTo(0, i * G + .5); ctx.lineTo(320, i * G + .5); }
+      ctx.stroke();
+      if (snake) { drawApple(t); drawSnake(); }
+      for (const p of parts) {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.life -= dt * 1.6;
+        ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.shadowBlur = 0; parts = parts.filter(p => p.life > 0);
+      for (const f of floats) {
+        f.t -= dt * 1.3; f.y -= dt * 30; ctx.globalAlpha = Math.max(0, f.t); ctx.fillStyle = f.color;
+        ctx.font = '700 15px system-ui, Arial'; ctx.textAlign = 'center'; ctx.fillText(f.txt, f.x, f.y - 8);
+      }
+      ctx.globalAlpha = 1; floats = floats.filter(f => f.t > 0);
+      if (flash > 0) { ctx.fillStyle = `rgba(255,45,111,${flash * .35})`; ctx.fillRect(0, 0, 320, 320); flash -= dt * 2.5; }
+      if (state === 'idle') banner('SNAKE', 'לחצו על "התחל משחק"');
+      else if (state === 'paused') banner('מושהה', 'לחצו P להמשך');
+      else if (state === 'over') banner('נגמר המשחק', `ניקוד ${score} · שיא ${best}`);
+    }
+
+    function loop(t) {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+      if (state === 'play') { acc += dt * 1000; while (acc >= tickMs && state === 'play') { acc -= tickMs; step(); } }
+      draw(t, dt); requestAnimationFrame(loop);
+    }
+
+    function togglePause() {
+      if (state === 'play') state = 'paused'; else if (state === 'paused') { state = 'play'; acc = 0; }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!snSec.classList.contains('active')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const d = KEYS[e.code];
+      if (d) { e.preventDefault(); setDir(d); }
+      else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
+    });
+    snSec.querySelectorAll('.snake-pad button').forEach(b =>
+      b.addEventListener('pointerdown', e => { e.preventDefault(); setDir(b.dataset.d); }));
+    let tx, ty;
+    cv.addEventListener('touchstart', e => { tx = e.touches.item(0).clientX; ty = e.touches.item(0).clientY; }, { passive: true });
+    cv.addEventListener('touchend', e => {
+      const dx = e.changedTouches.item(0).clientX - tx, dy = e.changedTouches.item(0).clientY - ty;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      setDir(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+    }, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') state = 'paused'; });
+
+    reset(); requestAnimationFrame(loop);
+  })();
